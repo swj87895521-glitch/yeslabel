@@ -15,7 +15,7 @@ export default function Home() {
       const rect = sectionRef.current.getBoundingClientRect();
       const totalScroll = sectionRef.current.offsetHeight - window.innerHeight;
       const scrolled = -rect.top;
-      const p = Math.max(0, Math.min(1, scrolled / (totalScroll * 0.6)));
+      const p = Math.max(0, Math.min(1, scrolled / 180));
       setProgress(p);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
