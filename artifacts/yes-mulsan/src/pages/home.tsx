@@ -2,14 +2,24 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, Package, Tag, Palette, Scissors, ScissorsSquare, Trello } from "lucide-react";
 import { QuoteCTASection } from "@/components/layout/QuoteCTASection";
+import heroImage from "@assets/예스물산_이미지_1777447257112.png";
 
 export default function Home() {
   return (
     <div className="w-full">
       {/* Hero Section */}
-      <section className="relative h-[80vh] min-h-[600px] flex items-center bg-muted">
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?q=80&w=2565&auto=format&fit=crop')] bg-cover bg-center">
-          <div className="absolute inset-0 bg-background/80 md:bg-background/60" />
+      <section className="relative min-h-[80vh] flex items-center bg-[#f5f0eb] overflow-hidden">
+        <div className="absolute inset-0 hidden md:block">
+          <img
+            src={heroImage}
+            alt="예스물산 라벨 제품 쇼케이스"
+            className="absolute right-0 top-0 h-full w-[60%] object-cover object-left"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#f5f0eb] via-[#f5f0eb]/90 to-[#f5f0eb]/10" />
+        </div>
+        {/* Mobile image */}
+        <div className="md:hidden w-full">
+          <img src={heroImage} alt="예스물산 라벨 제품 쇼케이스" className="w-full object-cover max-h-64" />
         </div>
         
         <div className="container relative mx-auto px-4 md:px-8 z-10">
