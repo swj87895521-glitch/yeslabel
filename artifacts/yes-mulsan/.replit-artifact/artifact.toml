@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "예스물산 의류 라벨 B2B 플랫폼"
+version = "1.0.0"
+id = "artifacts/yes-mulsan"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24424
+
+[services.development]
+run = "pnpm --filter @workspace/yes-mulsan run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/yes-mulsan", "run", "build" ]
+publicDir = "artifacts/yes-mulsan/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24424"
+BASE_PATH = "/"

@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: 예스물산 의류 라벨 B2B 플랫폼 API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: 제품 관련 API
+  - name: portfolio
+    description: 제작 사례 관련 API
+  - name: inquiries
+    description: 견적문의 관련 API
+  - name: contact
+    description: Contact 문의 API
+  - name: faq
+    description: FAQ API
+  - name: admin
+    description: 관리자 API
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,632 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: 제품 목록 조회
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 제품 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Product"
+                required: [ok, data]
+
+  /products/{slug}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: 제품 상세 조회
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 제품 상세
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/ProductDetail"
+                required: [ok, data]
+        "404":
+          description: 제품을 찾을 수 없음
+
+  /portfolio:
+    get:
+      operationId: listPortfolio
+      tags: [portfolio]
+      summary: 제작 사례 목록 조회
+      parameters:
+        - name: labelType
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: number
+      responses:
+        "200":
+          description: 제작 사례 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/PortfolioItem"
+                      totalCount:
+                        type: number
+                    required: [items, totalCount]
+                required: [ok, data]
+
+  /portfolio/{id}:
+    get:
+      operationId: getPortfolioItem
+      tags: [portfolio]
+      summary: 제작 사례 상세
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 제작 사례 상세
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/PortfolioDetail"
+                required: [ok, data]
+        "404":
+          description: 사례를 찾을 수 없음
+
+  /faq:
+    get:
+      operationId: listFaqs
+      tags: [faq]
+      summary: FAQ 목록 조회
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: FAQ 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Faq"
+                required: [ok, data]
+
+  /inquiries:
+    post:
+      operationId: createInquiry
+      tags: [inquiries]
+      summary: 견적문의 접수
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInquiryBody"
+      responses:
+        "201":
+          description: 문의 접수 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/InquiryCreated"
+                required: [ok, data]
+        "422":
+          description: 입력값 오류
+
+  /contact:
+    post:
+      operationId: createContactMessage
+      tags: [contact]
+      summary: Contact 일반 문의 접수
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactBody"
+      responses:
+        "201":
+          description: 문의 접수 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                    required: [id]
+                required: [ok, data]
+        "422":
+          description: 입력값 오류
+
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: 관리자 대시보드 통계
+      responses:
+        "200":
+          description: 대시보드 데이터
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/DashboardData"
+                required: [ok, data]
+
+  /admin/inquiries:
+    get:
+      operationId: listAdminInquiries
+      tags: [admin]
+      summary: 관리자 문의 목록 조회
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: keyword
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: number
+      responses:
+        "200":
+          description: 문의 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/InquirySummary"
+                      pagination:
+                        $ref: "#/components/schemas/Pagination"
+                    required: [items, pagination]
+                required: [ok, data]
+
+  /admin/inquiries/{id}:
+    get:
+      operationId: getAdminInquiry
+      tags: [admin]
+      summary: 관리자 문의 상세
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 문의 상세
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/InquiryDetail"
+                required: [ok, data]
+        "404":
+          description: 문의를 찾을 수 없음
+    patch:
+      operationId: updateAdminInquiry
+      tags: [admin]
+      summary: 관리자 문의 상태/메모 수정
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInquiryBody"
+      responses:
+        "200":
+          description: 수정 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                    required: [id]
+                required: [ok, data]
+
+  /admin/products:
+    get:
+      operationId: listAdminProducts
+      tags: [admin]
+      summary: 관리자 제품 목록
+      responses:
+        "200":
+          description: 제품 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Product"
+                required: [ok, data]
+    post:
+      operationId: createAdminProduct
+      tags: [admin]
+      summary: 제품 등록
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductBody"
+      responses:
+        "201":
+          description: 제품 등록 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Product"
+                required: [ok, data]
+
+  /admin/products/{id}:
+    patch:
+      operationId: updateAdminProduct
+      tags: [admin]
+      summary: 제품 수정
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductBody"
+      responses:
+        "200":
+          description: 수정 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Product"
+                required: [ok, data]
+
+  /admin/portfolio:
+    get:
+      operationId: listAdminPortfolio
+      tags: [admin]
+      summary: 관리자 제작 사례 목록
+      responses:
+        "200":
+          description: 제작 사례 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PortfolioItem"
+                required: [ok, data]
+    post:
+      operationId: createAdminPortfolio
+      tags: [admin]
+      summary: 제작 사례 등록
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePortfolioBody"
+      responses:
+        "201":
+          description: 등록 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/PortfolioItem"
+                required: [ok, data]
+
+  /admin/portfolio/{id}:
+    patch:
+      operationId: updateAdminPortfolio
+      tags: [admin]
+      summary: 제작 사례 수정
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePortfolioBody"
+      responses:
+        "200":
+          description: 수정 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/PortfolioItem"
+                required: [ok, data]
+
+  /admin/faq:
+    get:
+      operationId: listAdminFaqs
+      tags: [admin]
+      summary: 관리자 FAQ 목록
+      responses:
+        "200":
+          description: FAQ 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Faq"
+                required: [ok, data]
+    post:
+      operationId: createAdminFaq
+      tags: [admin]
+      summary: FAQ 등록
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFaqBody"
+      responses:
+        "201":
+          description: 등록 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Faq"
+                required: [ok, data]
+
+  /admin/faq/{id}:
+    patch:
+      operationId: updateAdminFaq
+      tags: [admin]
+      summary: FAQ 수정
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFaqBody"
+      responses:
+        "200":
+          description: 수정 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/Faq"
+                required: [ok, data]
+    delete:
+      operationId: deleteAdminFaq
+      tags: [admin]
+      summary: FAQ 삭제
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 삭제 완료
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                required: [ok]
+
+  /admin/contact-messages:
+    get:
+      operationId: listAdminContactMessages
+      tags: [admin]
+      summary: 관리자 Contact 문의 목록
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: number
+        - name: pageSize
+          in: query
+          required: false
+          schema:
+            type: number
+      responses:
+        "200":
+          description: 문의 목록
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/ContactMessage"
+                      pagination:
+                        $ref: "#/components/schemas/Pagination"
+                    required: [items, pagination]
+                required: [ok, data]
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +667,646 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        categoryId:
+          type: string
+        categoryName:
+          type: string
+        categorySlug:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        shortDescription:
+          type: string
+        description:
+          type: string
+        mainImageUrl:
+          type: string
+          nullable: true
+        usePositions:
+          type: array
+          items:
+            type: string
+        recommendedProducts:
+          type: array
+          items:
+            type: string
+        materialOptions:
+          type: array
+          items:
+            type: string
+        productionOptions:
+          type: array
+          items:
+            type: string
+        minQuantityText:
+          type: string
+          nullable: true
+        isFeatured:
+          type: boolean
+        isActive:
+          type: boolean
+        sortOrder:
+          type: number
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - categoryId
+        - categoryName
+        - categorySlug
+        - name
+        - slug
+        - shortDescription
+        - description
+        - usePositions
+        - recommendedProducts
+        - materialOptions
+        - productionOptions
+        - isFeatured
+        - isActive
+        - sortOrder
+        - createdAt
+        - updatedAt
+
+    ProductDetail:
+      allOf:
+        - $ref: "#/components/schemas/Product"
+        - type: object
+          properties:
+            images:
+              type: array
+              items:
+                $ref: "#/components/schemas/ProductImage"
+          required: [images]
+
+    ProductImage:
+      type: object
+      properties:
+        id:
+          type: string
+        imageUrl:
+          type: string
+        altText:
+          type: string
+          nullable: true
+        sortOrder:
+          type: number
+      required: [id, imageUrl, sortOrder]
+
+    PortfolioItem:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+          nullable: true
+        labelType:
+          type: string
+        productType:
+          type: string
+        productionMethod:
+          type: string
+        usePosition:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        isActive:
+          type: boolean
+        sortOrder:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - labelType
+        - productType
+        - productionMethod
+        - description
+        - tags
+        - isFeatured
+        - isActive
+        - sortOrder
+        - createdAt
+
+    PortfolioDetail:
+      allOf:
+        - $ref: "#/components/schemas/PortfolioItem"
+        - type: object
+          properties:
+            detailDescription:
+              type: string
+              nullable: true
+            images:
+              type: array
+              items:
+                $ref: "#/components/schemas/PortfolioImage"
+          required: [images]
+
+    PortfolioImage:
+      type: object
+      properties:
+        id:
+          type: string
+        imageUrl:
+          type: string
+        altText:
+          type: string
+          nullable: true
+        sortOrder:
+          type: number
+      required: [id, imageUrl, sortOrder]
+
+    Faq:
+      type: object
+      properties:
+        id:
+          type: string
+        category:
+          type: string
+        question:
+          type: string
+        answer:
+          type: string
+        sortOrder:
+          type: number
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, category, question, answer, sortOrder, isActive, createdAt, updatedAt]
+
+    CreateInquiryBody:
+      type: object
+      properties:
+        labelTypes:
+          type: array
+          items:
+            type: string
+        productTypes:
+          type: array
+          items:
+            type: string
+        sizeText:
+          type: string
+          nullable: true
+        quantityText:
+          type: string
+        material:
+          type: string
+          nullable: true
+        colorCount:
+          type: string
+          nullable: true
+        foldingMethod:
+          type: string
+          nullable: true
+        sewingPosition:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          nullable: true
+        designFileStatus:
+          type: string
+          enum: [has_file, no_file, need_consulting]
+        companyName:
+          type: string
+        brandName:
+          type: string
+          nullable: true
+        managerName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        message:
+          type: string
+          nullable: true
+        privacyAgreed:
+          type: boolean
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/InquiryFileInput"
+      required:
+        - labelTypes
+        - productTypes
+        - quantityText
+        - designFileStatus
+        - companyName
+        - managerName
+        - phone
+        - email
+        - privacyAgreed
+
+    InquiryFileInput:
+      type: object
+      properties:
+        fileName:
+          type: string
+        fileUrl:
+          type: string
+        filePath:
+          type: string
+          nullable: true
+        fileType:
+          type: string
+          nullable: true
+        fileSize:
+          type: number
+          nullable: true
+      required: [fileName, fileUrl]
+
+    InquiryCreated:
+      type: object
+      properties:
+        inquiryId:
+          type: string
+        inquiryNumber:
+          type: string
+        submittedAt:
+          type: string
+      required: [inquiryId, inquiryNumber, submittedAt]
+
+    InquirySummary:
+      type: object
+      properties:
+        id:
+          type: string
+        inquiryNumber:
+          type: string
+        companyName:
+          type: string
+        brandName:
+          type: string
+          nullable: true
+        managerName:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        quantityText:
+          type: string
+        status:
+          type: string
+        labelTypes:
+          type: array
+          items:
+            type: string
+        productTypes:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - inquiryNumber
+        - companyName
+        - managerName
+        - phone
+        - email
+        - quantityText
+        - status
+        - labelTypes
+        - productTypes
+        - createdAt
+
+    InquiryDetail:
+      allOf:
+        - $ref: "#/components/schemas/InquirySummary"
+        - type: object
+          properties:
+            sizeText:
+              type: string
+              nullable: true
+            material:
+              type: string
+              nullable: true
+            colorCount:
+              type: string
+              nullable: true
+            foldingMethod:
+              type: string
+              nullable: true
+            sewingPosition:
+              type: string
+              nullable: true
+            dueDate:
+              type: string
+              nullable: true
+            designFileStatus:
+              type: string
+            message:
+              type: string
+              nullable: true
+            adminMemo:
+              type: string
+              nullable: true
+            privacyAgreed:
+              type: boolean
+            files:
+              type: array
+              items:
+                $ref: "#/components/schemas/InquiryFile"
+          required: [designFileStatus, privacyAgreed, files]
+
+    InquiryFile:
+      type: object
+      properties:
+        id:
+          type: string
+        fileName:
+          type: string
+        fileUrl:
+          type: string
+        fileType:
+          type: string
+          nullable: true
+        fileSize:
+          type: number
+          nullable: true
+        uploadedAt:
+          type: string
+      required: [id, fileName, fileUrl, uploadedAt]
+
+    UpdateInquiryBody:
+      type: object
+      properties:
+        status:
+          type: string
+          nullable: true
+        adminMemo:
+          type: string
+          nullable: true
+
+    CreateContactBody:
+      type: object
+      properties:
+        name:
+          type: string
+        companyName:
+          type: string
+          nullable: true
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        inquiryType:
+          type: string
+          enum: [quote, samplebook, consulting, general]
+        message:
+          type: string
+        privacyAgreed:
+          type: boolean
+      required: [name, phone, inquiryType, message, privacyAgreed]
+
+    ContactMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        companyName:
+          type: string
+          nullable: true
+        phone:
+          type: string
+        email:
+          type: string
+          nullable: true
+        inquiryType:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+      required: [id, name, phone, inquiryType, message, status, createdAt]
+
+    DashboardData:
+      type: object
+      properties:
+        todayInquiryCount:
+          type: number
+        totalInquiryCount:
+          type: number
+        quoteWaitingCount:
+          type: number
+        portfolioCount:
+          type: number
+        recentInquiries:
+          type: array
+          items:
+            $ref: "#/components/schemas/InquirySummary"
+        statusSummary:
+          type: array
+          items:
+            type: object
+            properties:
+              status:
+                type: string
+              count:
+                type: number
+            required: [status, count]
+      required:
+        - todayInquiryCount
+        - totalInquiryCount
+        - quoteWaitingCount
+        - portfolioCount
+        - recentInquiries
+        - statusSummary
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: number
+        pageSize:
+          type: number
+        totalCount:
+          type: number
+      required: [page, pageSize, totalCount]
+
+    CreateProductBody:
+      type: object
+      properties:
+        categoryId:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        shortDescription:
+          type: string
+        description:
+          type: string
+        mainImageUrl:
+          type: string
+          nullable: true
+        usePositions:
+          type: array
+          items:
+            type: string
+        materialOptions:
+          type: array
+          items:
+            type: string
+        productionOptions:
+          type: array
+          items:
+            type: string
+        minQuantityText:
+          type: string
+          nullable: true
+        isFeatured:
+          type: boolean
+        isActive:
+          type: boolean
+        sortOrder:
+          type: number
+      required: [categoryId, name, slug, shortDescription, description, isFeatured, isActive]
+
+    UpdateProductBody:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+        shortDescription:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        mainImageUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          nullable: true
+        isFeatured:
+          type: boolean
+          nullable: true
+        sortOrder:
+          type: number
+          nullable: true
+
+    CreatePortfolioBody:
+      type: object
+      properties:
+        title:
+          type: string
+        labelType:
+          type: string
+        productType:
+          type: string
+        productionMethod:
+          type: string
+        usePosition:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        description:
+          type: string
+        detailDescription:
+          type: string
+          nullable: true
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        isActive:
+          type: boolean
+        sortOrder:
+          type: number
+      required: [title, labelType, productType, productionMethod, description, isFeatured, isActive]
+
+    UpdatePortfolioBody:
+      type: object
+      properties:
+        title:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+          nullable: true
+        isFeatured:
+          type: boolean
+          nullable: true
+        sortOrder:
+          type: number
+          nullable: true
+
+    CreateFaqBody:
+      type: object
+      properties:
+        category:
+          type: string
+        question:
+          type: string
+        answer:
+          type: string
+        sortOrder:
+          type: number
+        isActive:
+          type: boolean
+      required: [category, question, answer, isActive]
+
+    UpdateFaqBody:
+      type: object
+      properties:
+        category:
+          type: string
+          nullable: true
+        question:
+          type: string
+          nullable: true
+        answer:
+          type: string
+          nullable: true
+        sortOrder:
+          type: number
+          nullable: true
+        isActive:
+          type: boolean
+          nullable: true
