@@ -1,0 +1,499 @@
+예스물산 의류 라벨 B2B 플랫폼MVP 상세 화면 설계서0. 프로젝트 기본 정의프로젝트명
+
+예스물산 의류 라벨 제작 플랫폼
+
+서비스 성격
+
+의류 브랜드, 쇼핑몰, 봉제공장, 유니폼 업체가 필요한 의류 라벨을 확인하고, 제작 조건을 입력해 견적 문의를 남길 수 있는 B2B 문의 전환형 웹사이트입니다.
+
+MVP 핵심 목표의류 라벨 전문 업체로서의 신뢰감 확보제품별 라벨 정보를 구조적으로 제공고객이 필요한 라벨을 쉽게 선택하고 견적 문의파일 첨부 기반 제작 상담 접수관리자에서 문의 내역 확인 및 상태 관리향후 고객 마이페이지, 시안 확인, 재주문 시스템으로 확장 가능한 구조 확보기본 디자인 방향톤: 고급스럽고 절제된 B2B 패션 부자재 사이트컬러: White / Ivory / Black / Gray 중심레이아웃: 넓은 여백, 카드형 UI, 제품 클로즈업 이미지 중심CTA: 모든 주요 화면에서 견적문의로 연결반응형: Desktop / Tablet / Mobile 필수
+
+정보 구조도 IA1-1. Public Site IA/├─ Home│├─ Products│  ├─ 전체 제품 목록│  ├─ 케어라벨│  ├─ 브랜드라벨│  ├─ 사이즈라벨│  ├─ 직조라벨│  ├─ 인쇄라벨│  ├─ 행택│  ├─ 가죽라벨│  ├─ 실리콘/고무라벨│  ├─ 와펜/패치│  └─ 의류 부자재│├─ Custom Order│  ├─ 라벨 종류 선택│  ├─ 사용 제품 선택│  ├─ 제작 조건 입력│  ├─ 파일 업로드│  ├─ 고객 정보 입력│  └─ 접수 완료│├─ Portfolio│  ├─ 제작 사례 목록│  └─ 제작 사례 상세│├─ Order Guide│  ├─ 주문 전 준비사항│  ├─ 제작 프로세스│  ├─ 파일 제출 가이드│  ├─ 케어라벨 작성 가이드│  └─ FAQ│├─ About│  ├─ 회사 소개│  ├─ 제작 역량│  ├─ 품질 관리│  └─ 납품 프로세스│└─ Contact├─ 일반 문의├─ 견적 문의 연결├─ 샘플북 신청└─ 상담 예약 안내1-2. Admin IA/admin├─ Login│├─ Dashboard│  ├─ 신규 문의 수│  ├─ 견적 대기 수│  ├─ 제작 사례 수│  └─ 문의 상태 요약│├─ Inquiries│  ├─ 문의 목록│  └─ 문의 상세│├─ Products│  ├─ 제품 목록│  ├─ 제품 등록│  └─ 제품 수정│├─ Portfolio│  ├─ 제작 사례 목록│  ├─ 제작 사례 등록│  └─ 제작 사례 수정│├─ FAQ│  ├─ FAQ 목록│  ├─ FAQ 등록│  └─ FAQ 수정│└─ Settings├─ 기본 회사 정보├─ 연락처 정보└─ 문의 수신 이메일1-3. MVP Route 정의/                         Home/products                 제품 목록/products/[slug]          제품 상세/custom-order             단계형 견적문의/custom-order/complete    견적문의 완료/portfolio                제작 사례 목록/portfolio/[id]           제작 사례 상세/order-guide              주문가이드/about                    회사소개/contact                  Contact
+
+/admin/login              관리자 로그인/admin                    관리자 대시보드/admin/inquiries          문의 목록/admin/inquiries/[id]     문의 상세/admin/products           제품 관리/admin/portfolio          제작 사례 관리/admin/faq                FAQ 관리/admin/settings           기본 설정2. 전역 Global 컴포넌트2-1. Header목적
+
+모든 Public 화면 상단에 고정 또는 스크롤 상단 노출되는 주요 네비게이션 컴포넌트입니다.
+
+UI 구성요소	설명Logo	“YESMULSAN” 또는 “예스물산” 텍스트 로고GNB	Products, Custom Order, Portfolio, Order Guide, About, ContactPrimary CTA	“견적 문의하기” 버튼Mobile Menu Button	모바일 햄버거 버튼Mobile Drawer	모바일 GNB 메뉴동작로고 클릭 시 / 이동Products 클릭 시 /productsCustom Order 클릭 시 /custom-order견적 문의하기 클릭 시 /custom-order모바일에서는 햄버거 클릭 시 Drawer 오픈현재 페이지와 일치하는 GNB는 Active 스타일 적용UI 상태Default:
+
+투명하지 않은 화이트 배경
+
+하단 1px border
+
+CTA 버튼 강조
+
+Scrolled:
+
+box-shadow 또는 border 강조
+
+Header 높이 유지
+
+Mobile Open:
+
+전체 화면 또는 우측 Drawer
+
+메뉴 클릭 시 Drawer 닫힘
+
+Error:
+
+없음2-2. Footer목적
+
+회사 정보, 주요 메뉴, 문의 정보, 빠른 CTA를 제공하는 하단 공통 컴포넌트입니다.
+
+UI 구성요소	설명회사명	예스물산한 줄 설명	의류 브랜드를 위한 라벨·택·부자재 제작 파트너빠른 메뉴	Products, Custom Order, Portfolio, Order Guide고객 문의	전화번호, 이메일, 운영시간사업자 정보	주소, 사업자등록번호, 대표자명CTA	“의류 라벨 견적문의”Copyright	© YESMULSAN. All rights reserved.UI 상태Default:
+
+어두운 배경 또는 밝은 배경 둘 중 하나로 통일
+
+CTA 버튼 노출
+
+Mobile:
+
+세로 스택 구조
+
+메뉴 링크는 1열 배치2-3. GNB Navigation메뉴 정의const publicNavItems = [{ label: "Products", href: "/products" },{ label: "Custom Order", href: "/custom-order" },{ label: "Portfolio", href: "/portfolio" },{ label: "Order Guide", href: "/order-guide" },{ label: "About", href: "/about" },{ label: "Contact", href: "/contact" }];Active 조건현재 pathname이 href와 같거나 하위 경로일 때 Active예: /products/care-label 접속 시 Products Active2-4. 공통 CTA 컴포넌트컴포넌트명
+
+QuoteCTASection
+
+목적
+
+각 화면 하단 또는 중간에 견적 문의를 유도합니다.
+
+UI 요소Eyebrow: “CUSTOM ORDER”제목: “필요한 라벨 정보를 남겨주시면 제작 가능 여부와 견적을 안내드립니다.”설명: “라벨 종류, 수량, 사이즈, 파일을 알려주시면 빠르게 확인해드립니다.”버튼 1: “견적 문의하기”버튼 2: “제품 종류 보기”사용 위치Home 하단Products 하단Product Detail 하단Portfolio 하단Order Guide 하단About 하단2-5. 공통 Card 컴포넌트ProductCardProps	Type	설명title	string	제품명slug	string	상세 URLdescription	string	짧은 설명imageUrl	string	제품 이미지tags	string[]	직조, 인쇄, 케어 등useCase	string	사용 위치PortfolioCardProps	Type	설명title	string	사례 제목imageUrl	string	대표 이미지labelType	string	라벨 종류productType	string	적용 제품productionMethod	string	제작 방식description	string	짧은 설명3. 공통 데이터 모델3-1. Producttype Product = {id: string;slug: string;name: string;category: string;shortDescription: string;description: string;imageUrl: string;usePositions: string[];recommendedProducts: string[];materialOptions: string[];productionOptions: string[];minQuantityText: string;isActive: boolean;};예시 데이터{id: "product-care-label",slug: "care-label",name: "케어라벨",category: "care",shortDescription: "세탁방법, 혼용률, 제조국 정보를 담는 의류 필수 라벨입니다.",description: "의류 안쪽에 부착되는 정보 라벨로 세탁 방법, 혼용률, 제조국, 제조자 정보를 제품에 맞게 인쇄합니다.",imageUrl: "/images/products/care-label.jpg",usePositions: ["의류 안쪽", "옆선", "목 뒤 내부"],recommendedProducts: ["티셔츠", "셔츠", "팬츠", "아동복", "스포츠웨어"],materialOptions: ["공단", "나일론", "폴리에스터", "면"],productionOptions: ["인쇄", "양면 인쇄", "접지"],minQuantityText: "수량별 별도 견적",isActive: true}3-2. Inquirytype Inquiry = {id: string;inquiryNumber: string;companyName: string;brandName?: string;managerName: string;phone: string;email: string;labelTypes: string[];productTypes: string[];sizeText?: string;quantityText?: string;material?: string;colorCount?: string;foldingMethod?: string;sewingPosition?: string;dueDate?: string;designFileStatus: "has_file" | "no_file" | "need_consulting";message?: string;fileUrls: string[];status: InquiryStatus;createdAt: string;updatedAt: string;};type InquiryStatus =| "new"| "consulting_required"| "quote_preparing"| "quote_sent"| "waiting_response"| "converted"| "on_hold"| "completed";3-3. PortfolioItemtype PortfolioItem = {id: string;title: string;labelType: string;productType: string;productionMethod: string;imageUrl: string;description: string;detailDescription: string;tags: string[];isFeatured: boolean;createdAt: string;};3-4. FAQtype FAQ = {id: string;category: "order" | "file" | "care-label" | "delivery" | "sample";question: string;answer: string;sortOrder: number;isActive: boolean;};4. 화면별 상세 명세서4-1. HomeRoute
+
+/
+
+화면명 및 목적
+
+홈 화면예스물산의 핵심 포지셔닝, 대표 제품, 제작 방식, 패키지, 제작 사례를 한눈에 보여주고 견적문의로 전환시키는 랜딩 페이지입니다.
+
+핵심 UI 컴포넌트HeaderHeroSectionProductCategorySectionBrandPackageSectionProductionMethodSectionProcessSectionFeaturedPortfolioSectionTrustSectionQuoteCTASectionFooter섹션 구성
+
+HeroSection요소	내용Eyebrow	APPAREL LABEL PARTNERH1	브랜드를 완성하는 의류 라벨 제작Description	케어라벨, 브랜드라벨, 행택, 와펜까지 의류 제작에 필요한 라벨을 상담·제작합니다.Primary Button	견적 문의하기Secondary Button	제품 종류 보기Image	의류 라벨 클로즈업 또는 샘플북 이미지
+
+ProductCategorySection
+
+대표 제품 카드 8개 노출.
+
+케어라벨브랜드라벨직조라벨인쇄라벨행택가죽라벨실리콘/고무라벨와펜/패치3) BrandPackageSection
+
+패키지 5개 노출.
+
+스타터 패키지브랜드 패키지프리미엄 패키지유니폼 패키지스포츠웨어 패키지4) ProductionMethodSection직조인쇄가죽 각인/인쇄실리콘/고무행택 인쇄와펜/패치5) ProcessSection문의 접수 → 라벨 종류 확인 → 사이즈/수량/소재 상담 → 견적 안내 → 시안 확인 → 제작 → 검수 → 납품6) FeaturedPortfolioSection
+
+제작 사례 3~6개 노출.
+
+필요 데이터type HomePageData = {hero: {title: string;description: string;imageUrl: string;};featuredProducts: Product[];packages: LabelPackage[];productionMethods: ProductionMethod[];featuredPortfolio: PortfolioItem[];};UI 상태 정의Default모든 섹션 정상 노출대표 제품 8개 카드제작 사례 3~6개 카드CTA 버튼 정상 이동Empty State제품 데이터가 없을 경우:아직 등록된 제품이 없습니다.관리자에서 제품 정보를 등록해주세요.제작 사례가 없을 경우:제작 사례를 준비 중입니다.곧 다양한 라벨 제작 사례를 소개해드리겠습니다.LoadingHero 이미지 영역: 스켈레톤 박스제품 카드 영역: 카드 스켈레톤 8개제작 사례 영역: 카드 스켈레톤 3개Error화면 정보를 불러오지 못했습니다.잠시 후 다시 시도해주세요.
+
+버튼:
+
+다시 불러오기4-2. Products ListRoute
+
+/products
+
+화면명 및 목적
+
+제품 목록 화면예스물산이 제작 가능한 의류 라벨 종류를 카테고리별로 보여주고, 고객이 필요한 라벨 상세로 진입하거나 견적문의로 이동하게 합니다.
+
+핵심 UI 컴포넌트PageHeroProductFilterTabsProductGridProductCardQuoteCTASectionUI 구성상단 PageHeroTitle: 의류 라벨 제품Description: 케어라벨부터 브랜드라벨, 행택, 와펜까지 의류 제작에 필요한 라벨을 용도에 맞게 제안합니다.필터 탭전체케어라벨브랜드라벨직조라벨인쇄라벨행택가죽라벨실리콘/고무라벨와펜/패치의류 부자재ProductCard 정보이미지제품명짧은 설명사용 위치태그“자세히 보기”“견적 문의”필요 데이터type ProductsPageData = {categories: ProductCategory[];products: Product[];};UI 상태 정의Default전체 제품 카드 그리드 노출Desktop: 3~4열Tablet: 2열Mobile: 1열Empty State선택한 카테고리에 등록된 제품이 없습니다.다른 카테고리를 선택하거나 견적 문의를 남겨주세요.
+
+버튼:
+
+전체 제품 보기견적 문의하기Loading필터 탭은 먼저 노출 가능제품 카드 영역은 스켈레톤 표시Error제품 정보를 불러오지 못했습니다.잠시 후 다시 시도해주세요.4-3. Product DetailRoute
+
+/products/[slug]
+
+화면명 및 목적
+
+제품 상세 화면특정 라벨의 용도, 소재, 제작 방식, 추천 제품군, 최소 수량 정보를 설명하고 견적 문의로 유도합니다.
+
+핵심 UI 컴포넌트ProductDetailHeroProductInfoTabsOptionListSectionRecommendedUseSectionRelatedProductsQuoteCTASectionUI 구성ProductDetailHero요소	설명제품명	예: 케어라벨설명	제품 상세 설명대표 이미지	제품 클로즈업CTA	이 라벨로 견적 문의하기ProductInfoTabs
+
+탭 구성:
+
+제품 설명사용 위치제작 옵션추천 제품군문의 전 준비사항제작 옵션 영역소재사이즈인쇄/직조 방식접지 방식봉제 위치최소 수량 안내필요 데이터type ProductDetailPageData = {product: Product;relatedProducts: Product[];faqs: FAQ[];};UI 상태 정의Default제품 상세 정보 노출CTA 클릭 시 /custom-order?labelType=care-label 형태로 이동관련 제품 3개 노출Empty State관련 제품이 없을 경우 관련 제품 섹션 숨김Loading이미지, 제목, 설명, 탭 영역 스켈레톤Error제품 정보를 찾을 수 없습니다.제품 목록에서 다시 선택해주세요.
+
+버튼:
+
+제품 목록으로 이동Validationslug가 존재하지 않으면 404 화면 또는 제품 목록 이동 유도4-4. Custom OrderRoute
+
+/custom-order
+
+화면명 및 목적
+
+단계형 견적문의 화면고객이 필요한 라벨 종류, 사용 제품, 제작 조건, 파일, 연락처를 단계별로 입력하여 견적 문의를 접수합니다.
+
+핵심 UI 컴포넌트StepProgressStepCardMultiSelectCardGroupTextInputSelectDatePickerFileUploaderTextareaFormNavigationButtonsSubmitButton전체 단계Step 1. 라벨 종류 선택Step 2. 사용 제품 선택Step 3. 제작 조건 입력Step 4. 파일 업로드Step 5. 고객 정보 입력Step 6. 입력 내용 확인 및 제출Step 1. 라벨 종류 선택UI 요소다중 선택 카드각 카드에 라벨명, 짧은 설명, 아이콘 또는 이미지최소 1개 선택 필수옵션케어라벨브랜드라벨사이즈라벨행택직조라벨인쇄라벨가죽라벨실리콘/고무라벨와펜/패치의류 부자재기타Validation필수: 라벨 종류를 1개 이상 선택해주세요.Step 2. 사용 제품 선택옵션티셔츠셔츠후드/맨투맨팬츠아우터아동복스포츠웨어가방/잡화유니폼기타Validation필수: 라벨을 사용할 제품을 선택해주세요.Step 3. 제작 조건 입력입력 필드필드	타입	필수예상 사이즈	TextInput	선택예상 수량	TextInput	필수원하는 소재	Select	선택컬러 수	Select	선택접지 방식	Select	선택봉제 위치	TextInput	선택희망 납기일	DatePicker	선택Validation예상 수량을 입력해주세요.수량은 숫자 또는 “상담 필요”로 입력할 수 있습니다.Step 4. 파일 업로드UI 요소Drag & Drop FileUploader파일 선택 버튼업로드된 파일 리스트파일 삭제 버튼디자인 파일 없음 체크박스허용 파일.ai.pdf.eps.psd.png.jpg.jpeg.zip제한파일 1개 최대 20MB총 업로드 최대 100MB최대 10개 파일Validation파일이 없어도 제출 가능단, 디자인 파일 없음 선택 시 designFileStatus = "no_file"파일 첨부 시 designFileStatus = "has_file"Error Message지원하지 않는 파일 형식입니다. AI, PDF, EPS, PSD, PNG, JPG, ZIP 파일만 업로드해주세요.파일 용량이 너무 큽니다. 파일 1개당 최대 20MB까지 업로드할 수 있습니다.Step 5. 고객 정보 입력입력 필드필드	타입	필수회사명/브랜드명	TextInput	필수담당자명	TextInput	필수연락처	TextInput	필수이메일	EmailInput	필수문의 내용	Textarea	선택개인정보 수집 동의	Checkbox	필수Validation회사명 또는 브랜드명을 입력해주세요.담당자명을 입력해주세요.연락처를 입력해주세요.올바른 이메일 주소를 입력해주세요.개인정보 수집 및 이용에 동의해주세요.Step 6. 입력 내용 확인UI 요소선택한 라벨 종류 요약사용 제품 요약제작 조건 요약첨부 파일 리스트고객 정보 요약이전 버튼제출 버튼제출 성공 시
+
+/custom-order/complete 이동
+
+필요 데이터type CustomOrderFormData = {labelTypes: string[];productTypes: string[];sizeText?: string;quantityText: string;material?: string;colorCount?: string;foldingMethod?: string;sewingPosition?: string;dueDate?: string;files: File[];designFileStatus: "has_file" | "no_file" | "need_consulting";companyName: string;managerName: string;phone: string;email: string;message?: string;privacyAgreed: boolean;};UI 상태 정의DefaultStep 1부터 시작이전 버튼은 Step 1에서 비활성다음 버튼은 필수값 충족 시 활성Empty State
+
+해당 없음. 폼 화면이므로 Empty State 없음.
+
+Loading제출 중:문의 내용을 접수 중입니다.잠시만 기다려주세요.SubmitButton disabled중복 제출 방지Error문의 접수 중 문제가 발생했습니다.입력한 내용은 유지됩니다. 잠시 후 다시 시도해주세요.
+
+버튼:
+
+다시 제출하기Validation단계별로 필수값 검증오류가 있는 필드 하단에 메시지 표시다음 단계 이동 전 검증최종 제출 전 전체 검증4-5. Custom Order CompleteRoute
+
+/custom-order/complete
+
+화면명 및 목적
+
+견적문의 접수 완료 화면고객에게 문의가 정상 접수되었음을 알려주고 다음 행동을 안내합니다.
+
+핵심 UI 컴포넌트SuccessIconCompletionMessageInquiryNumberBoxNextStepGuideCTA ButtonsUI 구성문의가 접수되었습니다.확인 후 담당자가 연락드리겠습니다.접수번호 표시접수번호: YM-20260429-0001다음 안내담당자가 문의 내용을 확인한 후 연락드립니다.첨부 파일이나 제작 조건이 부족한 경우 추가 확인을 요청드릴 수 있습니다.버튼홈으로 이동제품 더 보기필요 데이터type CompletePageData = {inquiryNumber: string;submittedAt: string;};UI 상태 정의Default접수번호 표시다음 안내 표시Empty State
+
+접수번호가 없는 상태로 접근한 경우:
+
+접수된 문의 정보를 찾을 수 없습니다.견적 문의를 다시 진행해주세요.
+
+버튼:
+
+견적 문의하기Loading접수번호 확인 중 스피너Error접수 정보를 불러오지 못했습니다.문의가 정상 접수되었는지 확인이 필요합니다.4-6. Portfolio ListRoute
+
+/portfolio
+
+화면명 및 목적
+
+제작 사례 목록 화면예스물산의 제작 경험과 제품 퀄리티를 보여줘 신뢰감을 강화합니다.
+
+핵심 UI 컴포넌트PageHeroPortfolioFilterPortfolioGridPortfolioCardQuoteCTASection필터전체케어라벨브랜드라벨직조라벨인쇄라벨행택가죽라벨실리콘/고무라벨와펜/패치카드 정보이미지제목라벨 종류제작 방식사용 제품짧은 설명필요 데이터type PortfolioPageData = {filters: string[];items: PortfolioItem[];};UI 상태 정의Default제작 사례 카드 그리드 노출필터 선택 시 카드 목록 갱신Empty State선택한 조건에 맞는 제작 사례가 없습니다.다른 필터를 선택하거나 견적 문의를 남겨주세요.Loading카드 스켈레톤 6개Error제작 사례를 불러오지 못했습니다.잠시 후 다시 시도해주세요.4-7. Portfolio DetailRoute
+
+/portfolio/[id]
+
+화면명 및 목적
+
+제작 사례 상세 화면특정 제작 사례의 라벨 종류, 제작 방식, 적용 제품, 설명을 자세히 보여줍니다.
+
+핵심 UI 컴포넌트PortfolioDetailHeroImageGalleryDetailInfoTableRelatedPortfolioQuoteCTASectionUI 구성DetailInfoTable항목	예시라벨 종류	직조라벨사용 제품	여성복제작 방식	고밀도 직조사용 위치	목 뒤특징	브랜드 로고 선명도 강화필요 데이터type PortfolioDetailPageData = {item: PortfolioItem;relatedItems: PortfolioItem[];};UI 상태 정의Default대표 이미지 및 상세 정보 노출Empty State관련 사례가 없으면 관련 사례 섹션 숨김Loading이미지, 제목, 상세 테이블 스켈레톤Error제작 사례를 찾을 수 없습니다.제작 사례 목록에서 다시 선택해주세요.4-8. Order GuideRoute
+
+/order-guide
+
+화면명 및 목적
+
+주문가이드 화면처음 라벨을 제작하는 고객이 문의 전 준비사항, 제작 프로세스, 파일 제출 방식, FAQ를 이해하게 합니다.
+
+핵심 UI 컴포넌트PageHeroPreparationChecklistProcessTimelineFileGuideSectionCareLabelGuideSectionFAQAccordionQuoteCTASection섹션 구성주문 전 준비사항필요한 라벨 종류사용 제품예상 사이즈예상 수량로고 또는 디자인 파일희망 납기일제작 프로세스문의 접수 → 조건 확인 → 견적 안내 → 시안 확인 → 제작 → 검수 → 납품파일 제출 가이드AI, PDF, EPS 파일 권장이미지 파일은 해상도가 높을수록 좋음글자는 아웃라인 처리 권장색상 정보가 있다면 함께 전달FAQ소량 제작 가능한가요?디자인 파일이 없어도 문의 가능한가요?케어라벨에는 어떤 정보가 들어가야 하나요?제작 기간은 얼마나 걸리나요?샘플 확인이 가능한가요?필요 데이터type OrderGuidePageData = {checklistItems: string[];processSteps: ProcessStep[];fileGuideItems: string[];faqs: FAQ[];};UI 상태 정의Default모든 가이드 섹션 노출FAQ는 Accordion으로 접고 펼침Empty StateFAQ가 없을 경우 FAQ 섹션 숨김 또는:자주 묻는 질문을 준비 중입니다.궁금한 내용은 견적 문의를 통해 남겨주세요.LoadingFAQ 영역 스켈레톤Error가이드 정보를 불러오지 못했습니다.잠시 후 다시 시도해주세요.4-9. AboutRoute
+
+/about
+
+화면명 및 목적
+
+회사소개 화면예스물산의 전문성, 제작 역량, 납품 신뢰도, 품질 관리 체계를 보여줍니다.
+
+핵심 UI 컴포넌트PageHeroCompanyIntroSectionCapabilitySectionQualitySectionDeliveryProcessSectionCompanyInfoTableQuoteCTASectionUI 구성핵심 메시지예스물산은 의류 브랜드를 위한 라벨·택·부자재 제작 파트너입니다.제작 역량케어라벨브랜드라벨행택와펜가죽라벨실리콘/고무라벨의류 부자재품질 관리파일 확인시안 확인제작 전 사양 검토제작 후 검수납품 전 확인필요 데이터type AboutPageData = {companyName: string;introText: string;capabilities: string[];qualityItems: string[];companyInfo: {address?: string;phone?: string;email?: string;businessNumber?: string;};};UI 상태 정의Default회사 정보 정상 노출Empty State회사 상세 정보 일부가 없으면 해당 항목 숨김Loading회사 정보 섹션 스켈레톤Error회사 정보를 불러오지 못했습니다.잠시 후 다시 시도해주세요.4-10. ContactRoute
+
+/contact
+
+화면명 및 목적
+
+Contact 화면일반 문의, 견적 문의, 샘플북 신청, 상담 예약 진입점을 제공합니다.
+
+핵심 UI 컴포넌트PageHeroContactInfoCardQuickActionCardsSimpleContactFormMapPlaceholderQuoteCTASectionQuickActionCards견적 문의하기샘플북 신청상담 예약제품 보기SimpleContactForm필드	타입	필수이름/담당자명	TextInput	필수회사명/브랜드명	TextInput	선택연락처	TextInput	필수이메일	EmailInput	선택문의 유형	Select	필수문의 내용	Textarea	필수개인정보 동의	Checkbox	필수필요 데이터type ContactFormData = {name: string;companyName?: string;phone: string;email?: string;inquiryType: "quote" | "samplebook" | "consulting" | "general";message: string;privacyAgreed: boolean;};UI 상태 정의Default연락처 카드와 문의 폼 노출Empty State
+
+해당 없음.
+
+Loading문의 내용을 전송 중입니다.Error/Validation담당자명을 입력해주세요.연락처를 입력해주세요.문의 유형을 선택해주세요.문의 내용을 입력해주세요.개인정보 수집 및 이용에 동의해주세요.
+
+전송 실패:
+
+문의 전송에 실패했습니다.잠시 후 다시 시도해주세요.
+
+전송 성공:
+
+문의가 접수되었습니다.확인 후 연락드리겠습니다.5. 관리자 화면 상세 명세서5-1. Admin LoginRoute
+
+/admin/login
+
+화면명 및 목적
+
+관리자가 관리자 시스템에 로그인하는 화면입니다.
+
+핵심 UI 컴포넌트LoginFormEmailInputPasswordInputLoginButtonErrorMessage필요 데이터type AdminLoginFormData = {email: string;password: string;};UI 상태 정의Default이메일, 비밀번호 입력로그인 버튼Loading로그인 중입니다.Error/Validation이메일을 입력해주세요.비밀번호를 입력해주세요.이메일 또는 비밀번호가 올바르지 않습니다.5-2. Admin DashboardRoute
+
+/admin
+
+화면명 및 목적
+
+관리자가 신규 문의, 견적 대기, 제작 사례, 문의 상태를 한눈에 확인합니다.
+
+핵심 UI 컴포넌트AdminLayoutStatCardRecentInquiryListStatusSummaryQuickLinksStatCard오늘 신규 문의견적 대기전체 문의제작 사례필요 데이터type AdminDashboardData = {todayInquiryCount: number;quoteWaitingCount: number;totalInquiryCount: number;portfolioCount: number;recentInquiries: Inquiry[];statusSummary: {status: InquiryStatus;count: number;}[];};UI 상태 정의Default통계 카드와 최근 문의 리스트 표시Empty State아직 접수된 문의가 없습니다.LoadingStatCard 스켈레톤RecentInquiryList 스켈레톤Error관리자 데이터를 불러오지 못했습니다.잠시 후 다시 시도해주세요.5-3. Admin Inquiry ListRoute
+
+/admin/inquiries
+
+화면명 및 목적
+
+접수된 견적 문의를 목록으로 확인하고 상태별로 필터링합니다.
+
+핵심 UI 컴포넌트InquiryFilterBarSearchInputStatusFilterDateRangeFilterInquiryTablePagination테이블 컬럼접수번호브랜드명담당자라벨 종류수량상태접수일상세보기필요 데이터type AdminInquiryListData = {inquiries: Inquiry[];filters: {keyword?: string;status?: InquiryStatus;startDate?: string;endDate?: string;};pagination: {page: number;pageSize: number;totalCount: number;};};UI 상태 정의Default문의 테이블 표시필터 변경 시 목록 갱신Empty State조건에 맞는 문의가 없습니다.필터를 변경해보세요.Loading테이블 row 스켈레톤Error문의 목록을 불러오지 못했습니다.잠시 후 다시 시도해주세요.5-4. Admin Inquiry DetailRoute
+
+/admin/inquiries/[id]
+
+화면명 및 목적
+
+특정 문의의 상세 정보를 확인하고, 상태 변경 및 관리자 메모를 저장합니다.
+
+핵심 UI 컴포넌트InquirySummaryCardCustomerInfoCardProductionConditionCardFileListStatusSelectAdminMemoTextareaSaveButton표시 데이터접수번호회사명/브랜드명담당자명연락처이메일선택 라벨 종류사용 제품사이즈수량소재컬러 수접지 방식봉제 위치희망 납기일첨부 파일문의 내용현재 상태관리자 메모필요 데이터type AdminInquiryDetailData = {inquiry: Inquiry;adminMemo?: string;};UI 상태 정의Default상세 정보 표시상태 변경 가능메모 저장 가능Empty State문의 정보를 찾을 수 없습니다.Loading상세 카드 스켈레톤Error문의 상세 정보를 불러오지 못했습니다.Validation상태를 선택해주세요.Save Success문의 상태가 저장되었습니다.5-5. Admin ProductsRoute
+
+/admin/products
+
+화면명 및 목적
+
+제품 카테고리 및 제품 정보를 관리합니다.
+
+핵심 UI 컴포넌트ProductAdminTableAddProductButtonProductFormModalActiveToggle관리 필드제품명카테고리대표 이미지짧은 설명상세 설명사용 위치추천 제품군소재 옵션제작 옵션노출 여부UI 상태 정의Default제품 목록 테이블 표시Empty State등록된 제품이 없습니다.첫 제품을 등록해보세요.
+
+버튼:
+
+제품 등록Loading테이블 스켈레톤Error제품 목록을 불러오지 못했습니다.Validation제품명을 입력해주세요.카테고리를 선택해주세요.짧은 설명을 입력해주세요.5-6. Admin PortfolioRoute
+
+/admin/portfolio
+
+화면명 및 목적
+
+제작 사례를 등록, 수정, 비노출 처리합니다.
+
+핵심 UI 컴포넌트PortfolioAdminTableAddPortfolioButtonPortfolioFormModalImageUploaderActiveToggle관리 필드제목라벨 종류사용 제품제작 방식대표 이미지짧은 설명상세 설명태그추천 노출 여부노출 여부UI 상태 정의Default제작 사례 목록 표시Empty State등록된 제작 사례가 없습니다.첫 제작 사례를 등록해보세요.Loading테이블 스켈레톤Error제작 사례를 불러오지 못했습니다.Validation제목을 입력해주세요.라벨 종류를 선택해주세요.대표 이미지를 등록해주세요.5-7. Admin FAQRoute
+
+/admin/faq
+
+화면명 및 목적
+
+주문가이드와 Contact 화면에서 사용하는 FAQ를 관리합니다.
+
+핵심 UI 컴포넌트FAQTableAddFAQButtonFAQFormModalSortOrderInputActiveToggle관리 필드카테고리질문답변정렬 순서노출 여부UI 상태 정의DefaultFAQ 목록 표시Empty State등록된 FAQ가 없습니다.자주 묻는 질문을 등록해보세요.Loading테이블 스켈레톤ErrorFAQ 목록을 불러오지 못했습니다.6. 핵심 사용자 흐름 User Flow6-1. Happy Path: 신규 의류 브랜드 대표가 견적 문의를 완료하는 흐름
+
+사용자가 사이트에 접속한다.↓
+
+Home Hero에서 “브랜드를 완성하는 의류 라벨 제작” 메시지를 확인한다.↓
+
+대표 제품 섹션에서 “케어라벨”, “브랜드라벨”, “행택”을 확인한다.↓
+
+Products 페이지로 이동해 필요한 라벨 종류를 살펴본다.↓
+
+케어라벨 상세 페이지에서 사용 위치, 제작 옵션, 준비사항을 확인한다.↓
+
+“이 라벨로 견적 문의하기” 버튼을 클릭한다.↓
+
+Custom Order 화면으로 이동한다.↓
+
+Step 1에서 필요한 라벨 종류를 선택한다.예: 케어라벨, 브랜드라벨, 행택↓
+
+Step 2에서 사용 제품을 선택한다.예: 티셔츠, 팬츠↓
+
+Step 3에서 제작 조건을 입력한다.예: 수량 1,000개, 소재 상담 필요, 납기 2주 이내↓
+
+Step 4에서 로고 파일 또는 참고 이미지를 업로드한다.↓
+
+Step 5에서 회사명, 담당자명, 연락처, 이메일을 입력한다.↓
+
+Step 6에서 입력 내용을 확인하고 제출한다.↓
+
+완료 화면에서 접수번호를 확인한다.↓
+
+관리자는 Admin Inquiry List에서 신규 문의를 확인한다.↓
+
+관리자는 Inquiry Detail에서 첨부 파일과 조건을 확인하고 상태를 “견적 준비”로 변경한다.6-2. Happy Path: 관리자가 신규 문의를 처리하는 흐름
+
+관리자가 /admin/login 접속↓
+
+이메일/비밀번호 입력 후 로그인↓
+
+Dashboard에서 오늘 신규 문의 수 확인↓
+
+“신규 문의 보기” 클릭↓
+
+Inquiry List에서 상태가 “신규 문의”인 항목 확인↓
+
+문의 상세 진입↓
+
+고객 정보, 라벨 종류, 제작 조건, 첨부 파일 확인↓
+
+관리자 메모 입력↓
+
+상태를 “견적 준비”로 변경↓
+
+저장↓
+
+목록에서 상태 변경 확인
+
+Edge Case 및 UI/UX 해결책Edge Case 1. 고객이 디자인 파일 없이 견적 문의를 하려는 경우상황
+
+신규 브랜드 고객은 아직 로고 파일이나 라벨 디자인 파일이 없을 수 있습니다.이때 파일 업로드가 필수이면 문의 전환이 막힙니다.
+
+문제문의 이탈 가능성 증가신규 브랜드 고객이 “준비가 안 됐다”고 느낄 수 있음상담 기회 상실UX 해결책
+
+Custom Order Step 4에서 파일 업로드를 필수로 하지 않습니다.
+
+UI 처리
+
+파일 업로드 영역 아래에 선택지를 제공합니다.
+
+디자인 파일 보유 여부[ ] 파일이 있습니다[ ] 아직 파일이 없습니다[ ] 상담이 필요합니다
+
+파일이 없을 경우에도 다음 단계로 이동 가능하게 합니다.
+
+안내 문구디자인 파일이 없어도 문의할 수 있습니다.로고, 참고 이미지, 원하는 스타일만 알려주시면 제작 가능 여부를 상담해드립니다.데이터 처리designFileStatus: "no_file" | "need_consulting"fileUrls: []Edge Case 2. 고객이 필수 제작 조건을 모르는 경우상황
+
+고객이 사이즈, 소재, 접지 방식, 봉제 위치를 모를 수 있습니다.
+
+문제전문 용어 때문에 폼 작성 중 이탈잘못된 정보 입력 가능전화 문의로 다시 돌아감UX 해결책
+
+전문적인 항목에는 “상담 필요” 옵션을 제공합니다.
+
+UI 처리
+
+예상 사이즈:
+
+[입력창] 예: 50mm x 20mm[ ] 아직 모르겠습니다
+
+소재:
+
+공단나일론폴리에스터면상담 필요
+
+접지 방식:
+
+양끝접기센터접기맨하탄접기접지 없음상담 필요안내 문구정확한 사양을 모르셔도 괜찮습니다.사용 제품과 원하는 느낌을 알려주시면 적합한 방식을 제안드립니다.데이터 처리sizeText: "상담 필요"material: "상담 필요"foldingMethod: "상담 필요"8. 개발 구현 기준8-1. 반응형 기준Mobile: 360px ~ 767pxTablet: 768px ~ 1023pxDesktop: 1024px 이상Wide: 1440px 이상8-2. 레이아웃 기준max-width: 1200pxsection padding desktop: 96px 24pxsection padding mobile: 56px 20pxcard border-radius: 16pxbutton height desktop: 48pxbutton height mobile: 44px8-3. CTA 우선순위
+
+Primary CTA:
+
+견적 문의하기
+
+Secondary CTA:
+
+제품 종류 보기제작 사례 보기샘플북 신청8-4. 접근성 기준모든 버튼은 button 또는 명확한 anchor 사용이미지에는 alt 필수폼 입력 필드는 label 연결에러 메시지는 필드 하단 표시키보드 Tab 이동 가능모바일 터치 영역 최소 44px 이상9. AI 코딩 툴용 구현 지시 요약
+
+아래 내용을 그대로 개발 프롬프트로 사용할 수 있습니다.
+
+예스물산 의류 라벨 B2B 플랫폼 MVP를 구현한다.
+
+핵심 목적:
+
+의류 라벨 제품 소개
+
+제작 사례 소개
+
+주문가이드 제공
+
+단계형 견적문의 접수
+
+관리자 문의 관리
+
+Public Routes:
+
+/
+
+/products
+
+/products/[slug]
+
+/custom-order
+
+/custom-order/complete
+
+/portfolio
+
+/portfolio/[id]
+
+/order-guide
+
+/about
+
+/contact
+
+Admin Routes:
+
+/admin/login
+
+/admin
+
+/admin/inquiries
+
+/admin/inquiries/[id]
+
+/admin/products
+
+/admin/portfolio
+
+/admin/faq
+
+/admin/settings
+
+Global Components:
+
+Header
+
+Footer
+
+GNB
+
+QuoteCTASection
+
+ProductCard
+
+PortfolioCard
+
+PageHero
+
+FormInput
+
+FileUploader
+
+StepProgress
+
+Required Features:
+
+Home page with hero, products, packages, process, portfolio, CTA.
+
+Products list with category filter.
+
+Product detail with product data and quote CTA.
+
+Custom Order step form with validation and file upload.
+
+Inquiry complete page with inquiry number.
+
+Portfolio list and detail.
+
+Order Guide with checklist, process, file guide, FAQ.
+
+About page with company intro and capability sections.
+
+Contact page with simple contact form and quick CTA cards.
+
+Admin login.
+
+Admin dashboard.
+
+Admin inquiry list and detail.
+
+Admin product, portfolio, FAQ management screens.
+
+Design:
+
+White/Ivory/Black/Gray
+
+Premium B2B fashion material tone
+
+Large spacing
+
+Card-based layout
+
+Responsive required
+
+Validation:
+
+Custom order requires at least one label type, one product type, quantity, company/brand name, manager name, phone, email, privacy agreement.
+
+File upload allows ai, pdf, eps, psd, png, jpg, jpeg, zip.
+
+File upload is optional.
+
+If file does not exist, user can choose no_file or need_consulting.
+
+States:
+
+All list pages need Default, Empty, Loading, Error states.
+
+All forms need Validation, Loading, Success, Error states.

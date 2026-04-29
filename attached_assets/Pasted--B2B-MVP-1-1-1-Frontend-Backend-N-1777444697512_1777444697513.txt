@@ -1,0 +1,1897 @@
+예스물산 의류 라벨 B2B 플랫폼 MVP
+프론트엔드 및 백엔드 개발 구현 가이드
+1. 최적 기술 스택 및 초기 세팅
+1-1. 추천 기술 스택
+Frontend / Backend
+
+Next.js App Router + TypeScript
+
+Next.js App Router는 페이지, 서버 컴포넌트, API Route Handler를 한 프로젝트 안에서 관리할 수 있어 MVP 개발에 적합합니다. Next.js 공식 문서에서도 App Router와 Route Handler를 통해 app 디렉터리 안에서 HTTP API를 만들 수 있다고 안내하고 있습니다.
+
+Database / Auth / Storage
+
+Supabase PostgreSQL
+
+Supabase는 PostgreSQL 데이터베이스, Auth, Storage를 함께 제공하므로 이번 프로젝트처럼 제품 콘텐츠 + 견적문의 + 파일 첨부 + 관리자 기능이 필요한 B2B MVP에 적합합니다. Supabase 공식 문서에서도 Postgres DB, Auth, Storage를 핵심 기능으로 제공합니다.
+
+Styling
+
+Tailwind CSS
+
+Tailwind CSS는 유틸리티 클래스 기반으로 빠르게 반응형 UI를 만들 수 있습니다. Tailwind 공식 문서도 Next.js 프로젝트 생성 및 연동 가이드를 제공합니다.
+
+Form / Validation
+react-hook-form
+zod
+@hookform/resolvers
+API / Data
+@supabase/supabase-js
+UI 보조
+lucide-react
+clsx
+1-2. 프로젝트 초기화 명령어
+npx create-next-app@latest yes-label-platform --typescript --eslint --app --src-dir --tailwind
+cd yes-label-platform
+
+npm install @supabase/supabase-js zod react-hook-form @hookform/resolvers lucide-react clsx
+
+선택 설치:
+
+npm install date-fns
+1-3. 환경변수 설정
+
+프로젝트 루트에 .env.local 생성:
+
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+
+주의:
+
+SUPABASE_SERVICE_ROLE_KEY는 절대 클라이언트 컴포넌트에서 사용하면 안 됩니다.
+서버 API Route에서만 사용해야 합니다.
+1-4. Supabase Storage Bucket
+
+Supabase Storage에 아래 버킷을 생성합니다.
+
+product-images       public
+portfolio-images     public
+company-assets       public
+inquiry-files        private
+
+inquiry-files는 고객 로고, 시안, 제작 파일이 들어갈 수 있으므로 반드시 private로 둡니다.
+
+2. 폴더 아키텍처
+yes-label-platform/
+├─ src/
+│  ├─ app/
+│  │  ├─ layout.tsx
+│  │  ├─ globals.css
+│  │  ├─ page.tsx
+│  │  │
+│  │  ├─ products/
+│  │  │  ├─ page.tsx
+│  │  │  └─ [slug]/
+│  │  │     └─ page.tsx
+│  │  │
+│  │  ├─ custom-order/
+│  │  │  ├─ page.tsx
+│  │  │  └─ complete/
+│  │  │     └─ page.tsx
+│  │  │
+│  │  ├─ portfolio/
+│  │  │  ├─ page.tsx
+│  │  │  └─ [id]/
+│  │  │     └─ page.tsx
+│  │  │
+│  │  ├─ order-guide/
+│  │  │  └─ page.tsx
+│  │  │
+│  │  ├─ about/
+│  │  │  └─ page.tsx
+│  │  │
+│  │  ├─ contact/
+│  │  │  └─ page.tsx
+│  │  │
+│  │  ├─ admin/
+│  │  │  ├─ login/
+│  │  │  │  └─ page.tsx
+│  │  │  ├─ page.tsx
+│  │  │  ├─ inquiries/
+│  │  │  │  ├─ page.tsx
+│  │  │  │  └─ [id]/
+│  │  │  │     └─ page.tsx
+│  │  │  ├─ products/
+│  │  │  │  └─ page.tsx
+│  │  │  ├─ portfolio/
+│  │  │  │  └─ page.tsx
+│  │  │  ├─ faq/
+│  │  │  │  └─ page.tsx
+│  │  │  └─ settings/
+│  │  │     └─ page.tsx
+│  │  │
+│  │  └─ api/
+│  │     ├─ products/
+│  │     │  └─ route.ts
+│  │     ├─ products/
+│  │     │  └─ [slug]/
+│  │     │     └─ route.ts
+│  │     ├─ portfolio/
+│  │     │  └─ route.ts
+│  │     ├─ inquiries/
+│  │     │  ├─ route.ts
+│  │     │  └─ [id]/
+│  │     │     └─ route.ts
+│  │     ├─ contact/
+│  │     │  └─ route.ts
+│  │     ├─ faq/
+│  │     │  └─ route.ts
+│  │     └─ admin/
+│  │        ├─ dashboard/
+│  │        │  └─ route.ts
+│  │        └─ inquiries/
+│  │           └─ route.ts
+│  │
+│  ├─ components/
+│  │  ├─ layout/
+│  │  │  ├─ Header.tsx
+│  │  │  ├─ Footer.tsx
+│  │  │  └─ AdminSidebar.tsx
+│  │  ├─ common/
+│  │  │  ├─ PageHero.tsx
+│  │  │  ├─ QuoteCTASection.tsx
+│  │  │  ├─ EmptyState.tsx
+│  │  │  ├─ LoadingSkeleton.tsx
+│  │  │  └─ ErrorMessage.tsx
+│  │  ├─ products/
+│  │  │  ├─ ProductCard.tsx
+│  │  │  └─ ProductGrid.tsx
+│  │  ├─ portfolio/
+│  │  │  └─ PortfolioCard.tsx
+│  │  ├─ forms/
+│  │  │  ├─ CustomOrderForm.tsx
+│  │  │  ├─ ContactForm.tsx
+│  │  │  ├─ StepProgress.tsx
+│  │  │  └─ FileUploader.tsx
+│  │  └─ admin/
+│  │     ├─ StatCard.tsx
+│  │     ├─ InquiryTable.tsx
+│  │     └─ StatusBadge.tsx
+│  │
+│  ├─ lib/
+│  │  ├─ supabase/
+│  │  │  ├─ client.ts
+│  │  │  └─ admin.ts
+│  │  ├─ validators/
+│  │  │  ├─ inquiry.ts
+│  │  │  └─ contact.ts
+│  │  ├─ constants.ts
+│  │  ├─ format.ts
+│  │  └─ api-response.ts
+│  │
+│  ├─ types/
+│  │  ├─ database.ts
+│  │  ├─ product.ts
+│  │  ├─ inquiry.ts
+│  │  └─ portfolio.ts
+│  │
+│  └─ data/
+│     └─ fallback.ts
+│
+├─ supabase/
+│  ├─ migrations/
+│  │  └─ 001_initial_schema.sql
+│  └─ seed.sql
+│
+├─ public/
+│  └─ images/
+│     ├─ products/
+│     ├─ portfolio/
+│     └─ common/
+│
+├─ .env.local
+├─ package.json
+└─ README.md
+3. 백엔드 핵심 로직 및 API 코드
+3-1. API 엔드포인트 명세
+Public API
+Method	Endpoint	목적
+GET	/api/products	제품 목록 조회
+GET	/api/products/[slug]	제품 상세 조회
+GET	/api/portfolio	제작 사례 목록 조회
+GET	/api/faq	FAQ 조회
+POST	/api/inquiries	단계형 견적문의 접수
+POST	/api/contact	Contact 일반 문의 접수
+Admin API
+Method	Endpoint	목적
+GET	/api/admin/dashboard	관리자 대시보드 통계
+GET	/api/admin/inquiries	문의 목록 조회
+GET	/api/inquiries/[id]	문의 상세 조회
+PATCH	/api/inquiries/[id]	문의 상태/메모 수정
+3-2. Supabase Client 설정
+src/lib/supabase/client.ts
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseAnonKey) {
+  throw new Error("Missing Supabase public environment variables.");
+}
+
+export const supabaseClient = createClient(supabaseUrl, supabaseAnonKey);
+src/lib/supabase/admin.ts
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!supabaseUrl || !serviceRoleKey) {
+  throw new Error("Missing Supabase admin environment variables.");
+}
+
+export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+  },
+});
+3-3. 공통 API Response 유틸
+src/lib/api-response.ts
+import { NextResponse } from "next/server";
+
+export function ok<T>(data: T, status = 200) {
+  return NextResponse.json({ ok: true, data }, { status });
+}
+
+export function fail(message: string, status = 400, details?: unknown) {
+  return NextResponse.json(
+    {
+      ok: false,
+      message,
+      details,
+    },
+    { status }
+  );
+}
+3-4. 견적문의 Validation
+src/lib/validators/inquiry.ts
+import { z } from "zod";
+
+export const inquirySchema = z.object({
+  labelTypes: z.array(z.string()).min(1, "라벨 종류를 1개 이상 선택해주세요."),
+  productTypes: z.array(z.string()).min(1, "라벨을 사용할 제품을 선택해주세요."),
+
+  sizeText: z.string().optional(),
+  quantityText: z.string().min(1, "예상 수량을 입력해주세요."),
+  material: z.string().optional(),
+  colorCount: z.string().optional(),
+  foldingMethod: z.string().optional(),
+  sewingPosition: z.string().optional(),
+  dueDate: z.string().optional(),
+
+  designFileStatus: z.enum(["has_file", "no_file", "need_consulting"]),
+
+  companyName: z.string().min(1, "회사명 또는 브랜드명을 입력해주세요."),
+  brandName: z.string().optional(),
+  managerName: z.string().min(1, "담당자명을 입력해주세요."),
+  phone: z.string().min(1, "연락처를 입력해주세요."),
+  email: z.string().email("올바른 이메일 주소를 입력해주세요."),
+  message: z.string().optional(),
+
+  privacyAgreed: z.literal(true, {
+    errorMap: () => ({ message: "개인정보 수집 및 이용에 동의해주세요." }),
+  }),
+
+  files: z
+    .array(
+      z.object({
+        fileName: z.string(),
+        fileUrl: z.string(),
+        filePath: z.string().optional(),
+        fileType: z.string().optional(),
+        fileSize: z.number().optional(),
+      })
+    )
+    .optional()
+    .default([]),
+});
+
+export type InquiryInput = z.infer<typeof inquirySchema>;
+3-5. 접수번호 생성 유틸
+src/lib/format.ts
+export function createInquiryNumber() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const time = String(now.getTime()).slice(-6);
+
+  return `YM-${y}${m}${d}-${time}`;
+}
+3-6. 제품 목록 API
+src/app/api/products/route.ts
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fail, ok } from "@/lib/api-response";
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get("category");
+
+    let query = supabaseAdmin
+      .from("products")
+      .select(
+        `
+        id,
+        name,
+        slug,
+        short_description,
+        description,
+        main_image_url,
+        use_positions,
+        recommended_products,
+        material_options,
+        production_options,
+        min_quantity_text,
+        is_featured,
+        sort_order,
+        product_categories (
+          id,
+          name,
+          slug
+        )
+      `
+      )
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true });
+
+    if (category && category !== "all") {
+      query = query.eq("product_categories.slug", category);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      return fail("제품 정보를 불러오지 못했습니다.", 500, error.message);
+    }
+
+    return ok(data ?? []);
+  } catch (error) {
+    return fail("제품 목록 API 처리 중 오류가 발생했습니다.", 500, error);
+  }
+}
+3-7. 제품 상세 API
+src/app/api/products/[slug]/route.ts
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fail, ok } from "@/lib/api-response";
+
+type Params = {
+  params: Promise<{
+    slug: string;
+  }>;
+};
+
+export async function GET(_: Request, { params }: Params) {
+  try {
+    const { slug } = await params;
+
+    const { data, error } = await supabaseAdmin
+      .from("products")
+      .select(
+        `
+        *,
+        product_categories (
+          id,
+          name,
+          slug
+        ),
+        product_images (
+          id,
+          image_url,
+          alt_text,
+          sort_order
+        )
+      `
+      )
+      .eq("slug", slug)
+      .eq("is_active", true)
+      .single();
+
+    if (error || !data) {
+      return fail("제품 정보를 찾을 수 없습니다.", 404, error?.message);
+    }
+
+    return ok(data);
+  } catch (error) {
+    return fail("제품 상세 API 처리 중 오류가 발생했습니다.", 500, error);
+  }
+}
+3-8. 견적문의 접수 API
+src/app/api/inquiries/route.ts
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fail, ok } from "@/lib/api-response";
+import { inquirySchema } from "@/lib/validators/inquiry";
+import { createInquiryNumber } from "@/lib/format";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const parsed = inquirySchema.safeParse(body);
+
+    if (!parsed.success) {
+      return fail("입력값을 확인해주세요.", 422, parsed.error.flatten());
+    }
+
+    const input = parsed.data;
+    const inquiryNumber = createInquiryNumber();
+
+    const { data: inquiry, error: inquiryError } = await supabaseAdmin
+      .from("inquiries")
+      .insert({
+        inquiry_number: inquiryNumber,
+        company_name: input.companyName,
+        brand_name: input.brandName ?? null,
+        manager_name: input.managerName,
+        phone: input.phone,
+        email: input.email,
+        size_text: input.sizeText ?? null,
+        quantity_text: input.quantityText,
+        material: input.material ?? null,
+        color_count: input.colorCount ?? null,
+        folding_method: input.foldingMethod ?? null,
+        sewing_position: input.sewingPosition ?? null,
+        due_date: input.dueDate || null,
+        design_file_status: input.designFileStatus,
+        message: input.message ?? null,
+        privacy_agreed: input.privacyAgreed,
+        status: "new",
+      })
+      .select("id, inquiry_number, created_at")
+      .single();
+
+    if (inquiryError || !inquiry) {
+      return fail("문의 접수 중 문제가 발생했습니다.", 500, inquiryError?.message);
+    }
+
+    const labelRows = input.labelTypes.map((labelType) => ({
+      inquiry_id: inquiry.id,
+      label_type: labelType,
+    }));
+
+    const productRows = input.productTypes.map((productType) => ({
+      inquiry_id: inquiry.id,
+      product_type: productType,
+    }));
+
+    const fileRows = input.files.map((file) => ({
+      inquiry_id: inquiry.id,
+      file_name: file.fileName,
+      file_url: file.fileUrl,
+      file_path: file.filePath ?? null,
+      file_type: file.fileType ?? null,
+      file_size: file.fileSize ?? null,
+    }));
+
+    if (labelRows.length > 0) {
+      const { error } = await supabaseAdmin.from("inquiry_label_types").insert(labelRows);
+      if (error) return fail("라벨 종류 저장에 실패했습니다.", 500, error.message);
+    }
+
+    if (productRows.length > 0) {
+      const { error } = await supabaseAdmin.from("inquiry_product_types").insert(productRows);
+      if (error) return fail("사용 제품 저장에 실패했습니다.", 500, error.message);
+    }
+
+    if (fileRows.length > 0) {
+      const { error } = await supabaseAdmin.from("inquiry_files").insert(fileRows);
+      if (error) return fail("첨부파일 정보 저장에 실패했습니다.", 500, error.message);
+    }
+
+    return ok(
+      {
+        inquiryId: inquiry.id,
+        inquiryNumber: inquiry.inquiry_number,
+        submittedAt: inquiry.created_at,
+      },
+      201
+    );
+  } catch (error) {
+    return fail("문의 접수 API 처리 중 오류가 발생했습니다.", 500, error);
+  }
+}
+3-9. Contact 문의 API
+src/lib/validators/contact.ts
+import { z } from "zod";
+
+export const contactSchema = z.object({
+  name: z.string().min(1, "담당자명을 입력해주세요."),
+  companyName: z.string().optional(),
+  phone: z.string().min(1, "연락처를 입력해주세요."),
+  email: z.string().email("올바른 이메일 주소를 입력해주세요.").optional().or(z.literal("")),
+  inquiryType: z.enum(["quote", "samplebook", "consulting", "general"]),
+  message: z.string().min(1, "문의 내용을 입력해주세요."),
+  privacyAgreed: z.literal(true, {
+    errorMap: () => ({ message: "개인정보 수집 및 이용에 동의해주세요." }),
+  }),
+});
+src/app/api/contact/route.ts
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fail, ok } from "@/lib/api-response";
+import { contactSchema } from "@/lib/validators/contact";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const parsed = contactSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return fail("입력값을 확인해주세요.", 422, parsed.error.flatten());
+    }
+
+    const input = parsed.data;
+
+    const { data, error } = await supabaseAdmin
+      .from("contact_messages")
+      .insert({
+        name: input.name,
+        company_name: input.companyName || null,
+        phone: input.phone,
+        email: input.email || null,
+        inquiry_type: input.inquiryType,
+        message: input.message,
+        privacy_agreed: input.privacyAgreed,
+        status: "new",
+      })
+      .select("id, created_at")
+      .single();
+
+    if (error) {
+      return fail("문의 전송에 실패했습니다.", 500, error.message);
+    }
+
+    return ok(data, 201);
+  } catch (error) {
+    return fail("Contact API 처리 중 오류가 발생했습니다.", 500, error);
+  }
+}
+3-10. 관리자 대시보드 API
+src/app/api/admin/dashboard/route.ts
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fail, ok } from "@/lib/api-response";
+
+export async function GET() {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const [{ count: todayInquiryCount }, { count: totalInquiryCount }, { count: portfolioCount }] =
+      await Promise.all([
+        supabaseAdmin
+          .from("inquiries")
+          .select("*", { count: "exact", head: true })
+          .gte("created_at", today.toISOString()),
+
+        supabaseAdmin.from("inquiries").select("*", { count: "exact", head: true }),
+
+        supabaseAdmin
+          .from("portfolio_items")
+          .select("*", { count: "exact", head: true })
+          .eq("is_active", true),
+      ]);
+
+    const { count: quoteWaitingCount } = await supabaseAdmin
+      .from("inquiries")
+      .select("*", { count: "exact", head: true })
+      .in("status", ["new", "consulting_required", "quote_preparing"]);
+
+    const { data: recentInquiries, error } = await supabaseAdmin
+      .from("inquiries")
+      .select("id, inquiry_number, company_name, manager_name, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(5);
+
+    if (error) {
+      return fail("최근 문의를 불러오지 못했습니다.", 500, error.message);
+    }
+
+    return ok({
+      todayInquiryCount: todayInquiryCount ?? 0,
+      totalInquiryCount: totalInquiryCount ?? 0,
+      quoteWaitingCount: quoteWaitingCount ?? 0,
+      portfolioCount: portfolioCount ?? 0,
+      recentInquiries: recentInquiries ?? [],
+    });
+  } catch (error) {
+    return fail("관리자 대시보드 API 오류가 발생했습니다.", 500, error);
+  }
+}
+3-11. 관리자 문의 목록 API
+src/app/api/admin/inquiries/route.ts
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fail, ok } from "@/lib/api-response";
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const status = searchParams.get("status");
+    const keyword = searchParams.get("keyword");
+    const page = Number(searchParams.get("page") ?? 1);
+    const pageSize = Number(searchParams.get("pageSize") ?? 20);
+
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    let query = supabaseAdmin
+      .from("inquiries")
+      .select(
+        `
+        id,
+        inquiry_number,
+        company_name,
+        brand_name,
+        manager_name,
+        phone,
+        email,
+        quantity_text,
+        status,
+        created_at,
+        inquiry_label_types(label_type),
+        inquiry_product_types(product_type)
+      `,
+        { count: "exact" }
+      )
+      .order("created_at", { ascending: false })
+      .range(from, to);
+
+    if (status && status !== "all") {
+      query = query.eq("status", status);
+    }
+
+    if (keyword) {
+      query = query.or(
+        `company_name.ilike.%${keyword}%,brand_name.ilike.%${keyword}%,manager_name.ilike.%${keyword}%,email.ilike.%${keyword}%,phone.ilike.%${keyword}%`
+      );
+    }
+
+    const { data, count, error } = await query;
+
+    if (error) {
+      return fail("문의 목록을 불러오지 못했습니다.", 500, error.message);
+    }
+
+    return ok({
+      items: data ?? [],
+      pagination: {
+        page,
+        pageSize,
+        totalCount: count ?? 0,
+      },
+    });
+  } catch (error) {
+    return fail("문의 목록 API 처리 중 오류가 발생했습니다.", 500, error);
+  }
+}
+3-12. 관리자 문의 상세/수정 API
+src/app/api/inquiries/[id]/route.ts
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fail, ok } from "@/lib/api-response";
+import { z } from "zod";
+
+type Params = {
+  params: Promise<{
+    id: string;
+  }>;
+};
+
+const updateInquirySchema = z.object({
+  status: z
+    .enum([
+      "new",
+      "consulting_required",
+      "quote_preparing",
+      "quote_sent",
+      "waiting_response",
+      "converted",
+      "on_hold",
+      "completed",
+    ])
+    .optional(),
+  adminMemo: z.string().optional(),
+});
+
+export async function GET(_: Request, { params }: Params) {
+  try {
+    const { id } = await params;
+
+    const { data, error } = await supabaseAdmin
+      .from("inquiries")
+      .select(
+        `
+        *,
+        inquiry_label_types(label_type),
+        inquiry_product_types(product_type),
+        inquiry_files(id, file_name, file_url, file_path, file_type, file_size, uploaded_at)
+      `
+      )
+      .eq("id", id)
+      .single();
+
+    if (error || !data) {
+      return fail("문의 정보를 찾을 수 없습니다.", 404, error?.message);
+    }
+
+    return ok(data);
+  } catch (error) {
+    return fail("문의 상세 API 오류가 발생했습니다.", 500, error);
+  }
+}
+
+export async function PATCH(request: Request, { params }: Params) {
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    const parsed = updateInquirySchema.safeParse(body);
+
+    if (!parsed.success) {
+      return fail("입력값을 확인해주세요.", 422, parsed.error.flatten());
+    }
+
+    const updatePayload: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    };
+
+    if (parsed.data.status) updatePayload.status = parsed.data.status;
+    if (typeof parsed.data.adminMemo === "string") {
+      updatePayload.admin_memo = parsed.data.adminMemo;
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from("inquiries")
+      .update(updatePayload)
+      .eq("id", id)
+      .select("id, status, admin_memo, updated_at")
+      .single();
+
+    if (error) {
+      return fail("문의 상태 저장에 실패했습니다.", 500, error.message);
+    }
+
+    return ok(data);
+  } catch (error) {
+    return fail("문의 수정 API 오류가 발생했습니다.", 500, error);
+  }
+}
+4. 프론트엔드 핵심 화면 코드
+4-1. 공통 타입
+src/types/product.ts
+export type Product = {
+  id: string;
+  slug: string;
+  name: string;
+  short_description: string;
+  description: string;
+  main_image_url: string | null;
+  use_positions: string[];
+  recommended_products: string[];
+  material_options: string[];
+  production_options: string[];
+  min_quantity_text: string | null;
+  is_featured: boolean;
+  is_active: boolean;
+  sort_order: number;
+  product_categories?: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+};
+src/types/inquiry.ts
+export type InquiryStatus =
+  | "new"
+  | "consulting_required"
+  | "quote_preparing"
+  | "quote_sent"
+  | "waiting_response"
+  | "converted"
+  | "on_hold"
+  | "completed";
+
+export type Inquiry = {
+  id: string;
+  inquiry_number: string;
+  company_name: string;
+  brand_name?: string | null;
+  manager_name: string;
+  phone: string;
+  email: string;
+  quantity_text: string;
+  status: InquiryStatus;
+  created_at: string;
+};
+4-2. Header
+src/components/layout/Header.tsx
+"use client";
+
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import clsx from "clsx";
+
+const navItems = [
+  { label: "Products", href: "/products" },
+  { label: "Custom Order", href: "/custom-order" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Order Guide", href: "/order-guide" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
+
+export function Header() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
+        <Link href="/" className="text-xl font-bold tracking-tight">
+          YESMULSAN
+        </Link>
+
+        <nav className="hidden items-center gap-7 md:flex">
+          {navItems.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={clsx(
+                  "text-sm font-medium transition",
+                  active ? "text-black" : "text-neutral-500 hover:text-black"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden md:block">
+          <Link
+            href="/custom-order"
+            className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800"
+          >
+            견적 문의하기
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          className="md:hidden"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-label="메뉴 열기"
+        >
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="border-t border-neutral-200 bg-white px-5 py-5 md:hidden">
+          <nav className="flex flex-col gap-4">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className="text-base font-medium text-neutral-800"
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/custom-order"
+              onClick={() => setOpen(false)}
+              className="mt-2 rounded-full bg-black px-5 py-3 text-center text-sm font-semibold text-white"
+            >
+              견적 문의하기
+            </Link>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
+4-3. Footer
+src/components/layout/Footer.tsx
+import Link from "next/link";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-neutral-200 bg-neutral-950 text-white">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4">
+        <div className="md:col-span-2">
+          <h2 className="text-xl font-bold">YESMULSAN</h2>
+          <p className="mt-3 max-w-md text-sm leading-6 text-neutral-300">
+            의류 브랜드를 위한 라벨·택·부자재 제작 파트너
+          </p>
+          <Link
+            href="/custom-order"
+            className="mt-6 inline-flex rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black"
+          >
+            의류 라벨 견적문의
+          </Link>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold">Menu</h3>
+          <div className="mt-4 flex flex-col gap-2 text-sm text-neutral-300">
+            <Link href="/products">Products</Link>
+            <Link href="/custom-order">Custom Order</Link>
+            <Link href="/portfolio">Portfolio</Link>
+            <Link href="/order-guide">Order Guide</Link>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold">Contact</h3>
+          <div className="mt-4 space-y-2 text-sm text-neutral-300">
+            <p>전화: 준비 중</p>
+            <p>이메일: 준비 중</p>
+            <p>운영시간: 평일 09:00 - 18:00</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-neutral-800 px-5 py-5 text-center text-xs text-neutral-500">
+        © YESMULSAN. All rights reserved.
+      </div>
+    </footer>
+  );
+}
+4-4. 공통 Empty / Loading / Error
+src/components/common/EmptyState.tsx
+type EmptyStateProps = {
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+};
+
+export function EmptyState({ title, description, action }: EmptyStateProps) {
+  return (
+    <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center">
+      <h3 className="text-lg font-semibold text-neutral-900">{title}</h3>
+      {description && <p className="mt-2 text-sm text-neutral-500">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+src/components/common/LoadingSkeleton.tsx
+export function CardSkeleton() {
+  return (
+    <div className="animate-pulse rounded-2xl border border-neutral-200 bg-white p-4">
+      <div className="h-48 rounded-xl bg-neutral-200" />
+      <div className="mt-4 h-5 w-2/3 rounded bg-neutral-200" />
+      <div className="mt-3 h-4 w-full rounded bg-neutral-200" />
+      <div className="mt-2 h-4 w-4/5 rounded bg-neutral-200" />
+    </div>
+  );
+}
+src/components/common/ErrorMessage.tsx
+type ErrorMessageProps = {
+  message: string;
+};
+
+export function ErrorMessage({ message }: ErrorMessageProps) {
+  return (
+    <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+      {message}
+    </div>
+  );
+}
+4-5. ProductCard
+src/components/products/ProductCard.tsx
+import Link from "next/link";
+import type { Product } from "@/types/product";
+
+type ProductCardProps = {
+  product: Product;
+};
+
+export function ProductCard({ product }: ProductCardProps) {
+  return (
+    <article className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
+      <div className="aspect-[4/3] bg-neutral-100">
+        {product.main_image_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={product.main_image_url}
+            alt={product.name}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm text-neutral-400">
+            이미지 준비 중
+          </div>
+        )}
+      </div>
+
+      <div className="p-5">
+        <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+          {product.product_categories?.name ?? "Label"}
+        </p>
+        <h3 className="mt-2 text-lg font-bold text-neutral-950">{product.name}</h3>
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-600">
+          {product.short_description}
+        </p>
+
+        <div className="mt-5 flex gap-2">
+          <Link
+            href={`/products/${product.slug}`}
+            className="flex-1 rounded-full border border-neutral-300 px-4 py-2 text-center text-sm font-semibold"
+          >
+            자세히 보기
+          </Link>
+          <Link
+            href={`/custom-order?labelType=${product.slug}`}
+            className="flex-1 rounded-full bg-black px-4 py-2 text-center text-sm font-semibold text-white"
+          >
+            견적 문의
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+4-6. Products Page
+src/app/products/page.tsx
+import { ProductCard } from "@/components/products/ProductCard";
+import { EmptyState } from "@/components/common/EmptyState";
+import type { Product } from "@/types/product";
+
+async function getProducts(): Promise<Product[]> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/products`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error("제품 정보를 불러오지 못했습니다.");
+  }
+
+  const json = await res.json();
+  return json.data;
+}
+
+export default async function ProductsPage() {
+  const products = await getProducts();
+
+  return (
+    <main>
+      <section className="bg-neutral-50 px-5 py-20">
+        <div className="mx-auto max-w-7xl">
+          <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+            PRODUCTS
+          </p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight text-neutral-950 md:text-5xl">
+            의류 라벨 제품
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-neutral-600">
+            케어라벨부터 브랜드라벨, 행택, 와펜까지 의류 제작에 필요한 라벨을
+            용도에 맞게 제안합니다.
+          </p>
+        </div>
+      </section>
+
+      <section className="px-5 py-16">
+        <div className="mx-auto max-w-7xl">
+          {products.length === 0 ? (
+            <EmptyState
+              title="등록된 제품이 없습니다."
+              description="관리자에서 제품 정보를 등록해주세요."
+            />
+          ) : (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
+4-7. Products Loading / Error
+src/app/products/loading.tsx
+import { CardSkeleton } from "@/components/common/LoadingSkeleton";
+
+export default function ProductsLoading() {
+  return (
+    <main className="px-5 py-20">
+      <div className="mx-auto grid max-w-7xl gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <CardSkeleton key={index} />
+        ))}
+      </div>
+    </main>
+  );
+}
+src/app/products/error.tsx
+"use client";
+
+import { ErrorMessage } from "@/components/common/ErrorMessage";
+
+export default function ProductsError({ reset }: { reset: () => void }) {
+  return (
+    <main className="px-5 py-20">
+      <div className="mx-auto max-w-2xl">
+        <ErrorMessage message="제품 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요." />
+        <button
+          type="button"
+          onClick={reset}
+          className="mt-5 rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white"
+        >
+          다시 불러오기
+        </button>
+      </div>
+    </main>
+  );
+}
+4-8. Custom Order Form 핵심 코드
+src/components/forms/CustomOrderForm.tsx
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+const labelOptions = [
+  { value: "care_label", label: "케어라벨" },
+  { value: "brand_label", label: "브랜드라벨" },
+  { value: "size_label", label: "사이즈라벨" },
+  { value: "hang_tag", label: "행택" },
+  { value: "woven_label", label: "직조라벨" },
+  { value: "printed_label", label: "인쇄라벨" },
+  { value: "leather_label", label: "가죽라벨" },
+  { value: "silicone_rubber_label", label: "실리콘/고무라벨" },
+  { value: "patch_wappen", label: "와펜/패치" },
+  { value: "apparel_supplies", label: "의류 부자재" },
+];
+
+const productOptions = [
+  { value: "t_shirt", label: "티셔츠" },
+  { value: "shirt", label: "셔츠" },
+  { value: "hoodie_sweatshirt", label: "후드/맨투맨" },
+  { value: "pants", label: "팬츠" },
+  { value: "outer", label: "아우터" },
+  { value: "kids", label: "아동복" },
+  { value: "sportswear", label: "스포츠웨어" },
+  { value: "bag_goods", label: "가방/잡화" },
+  { value: "uniform", label: "유니폼" },
+];
+
+type FormState = {
+  labelTypes: string[];
+  productTypes: string[];
+  sizeText: string;
+  quantityText: string;
+  material: string;
+  colorCount: string;
+  foldingMethod: string;
+  sewingPosition: string;
+  dueDate: string;
+  designFileStatus: "has_file" | "no_file" | "need_consulting";
+  companyName: string;
+  brandName: string;
+  managerName: string;
+  phone: string;
+  email: string;
+  message: string;
+  privacyAgreed: boolean;
+};
+
+const initialState: FormState = {
+  labelTypes: [],
+  productTypes: [],
+  sizeText: "",
+  quantityText: "",
+  material: "상담 필요",
+  colorCount: "",
+  foldingMethod: "상담 필요",
+  sewingPosition: "",
+  dueDate: "",
+  designFileStatus: "need_consulting",
+  companyName: "",
+  brandName: "",
+  managerName: "",
+  phone: "",
+  email: "",
+  message: "",
+  privacyAgreed: false,
+};
+
+export function CustomOrderForm() {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const [form, setForm] = useState<FormState>(initialState);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  function toggleArrayField(field: "labelTypes" | "productTypes", value: string) {
+    setForm((prev) => {
+      const exists = prev[field].includes(value);
+      return {
+        ...prev,
+        [field]: exists ? prev[field].filter((v) => v !== value) : [...prev[field], value],
+      };
+    });
+  }
+
+  function validateStep() {
+    if (step === 1 && form.labelTypes.length === 0) {
+      return "라벨 종류를 1개 이상 선택해주세요.";
+    }
+
+    if (step === 2 && form.productTypes.length === 0) {
+      return "라벨을 사용할 제품을 선택해주세요.";
+    }
+
+    if (step === 3 && !form.quantityText.trim()) {
+      return "예상 수량을 입력해주세요.";
+    }
+
+    if (step === 5) {
+      if (!form.companyName.trim()) return "회사명 또는 브랜드명을 입력해주세요.";
+      if (!form.managerName.trim()) return "담당자명을 입력해주세요.";
+      if (!form.phone.trim()) return "연락처를 입력해주세요.";
+      if (!form.email.trim()) return "이메일을 입력해주세요.";
+      if (!form.privacyAgreed) return "개인정보 수집 및 이용에 동의해주세요.";
+    }
+
+    return "";
+  }
+
+  function next() {
+    const message = validateStep();
+    if (message) {
+      setError(message);
+      return;
+    }
+    setError("");
+    setStep((prev) => Math.min(prev + 1, 6));
+  }
+
+  function prev() {
+    setError("");
+    setStep((prev) => Math.max(prev - 1, 1));
+  }
+
+  async function submit() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...form,
+          files: [],
+        }),
+      });
+
+      const json = await res.json();
+
+      if (!res.ok || !json.ok) {
+        throw new Error(json.message ?? "문의 접수에 실패했습니다.");
+      }
+
+      const inquiryNumber = json.data.inquiryNumber;
+      router.push(`/custom-order/complete?inquiryNumber=${encodeURIComponent(inquiryNumber)}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "문의 접수 중 문제가 발생했습니다.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm md:p-10">
+      <div className="mb-8">
+        <p className="text-sm font-semibold text-neutral-500">Step {step} / 6</p>
+        <div className="mt-3 h-2 rounded-full bg-neutral-100">
+          <div
+            className="h-2 rounded-full bg-black transition-all"
+            style={{ width: `${(step / 6) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      {error && (
+        <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {step === 1 && (
+        <section>
+          <h2 className="text-2xl font-bold">필요한 라벨 종류를 선택해주세요.</h2>
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
+            {labelOptions.map((option) => {
+              const selected = form.labelTypes.includes(option.value);
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => toggleArrayField("labelTypes", option.value)}
+                  className={`rounded-2xl border p-4 text-left text-sm font-semibold ${
+                    selected ? "border-black bg-black text-white" : "border-neutral-200 bg-white"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {step === 2 && (
+        <section>
+          <h2 className="text-2xl font-bold">라벨을 사용할 제품을 선택해주세요.</h2>
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
+            {productOptions.map((option) => {
+              const selected = form.productTypes.includes(option.value);
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => toggleArrayField("productTypes", option.value)}
+                  className={`rounded-2xl border p-4 text-left text-sm font-semibold ${
+                    selected ? "border-black bg-black text-white" : "border-neutral-200 bg-white"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {step === 3 && (
+        <section className="space-y-5">
+          <h2 className="text-2xl font-bold">제작 조건을 입력해주세요.</h2>
+          <input
+            className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="예상 사이즈 예: 50mm x 20mm / 상담 필요"
+            value={form.sizeText}
+            onChange={(e) => setForm({ ...form, sizeText: e.target.value })}
+          />
+          <input
+            className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="예상 수량 예: 1,000개"
+            value={form.quantityText}
+            onChange={(e) => setForm({ ...form, quantityText: e.target.value })}
+          />
+          <input
+            className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="원하는 소재 예: 공단 / 나일론 / 상담 필요"
+            value={form.material}
+            onChange={(e) => setForm({ ...form, material: e.target.value })}
+          />
+          <input
+            className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="희망 납기일 예: 2026-05-10"
+            value={form.dueDate}
+            onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+          />
+        </section>
+      )}
+
+      {step === 4 && (
+        <section>
+          <h2 className="text-2xl font-bold">디자인 파일 보유 여부를 선택해주세요.</h2>
+          <p className="mt-3 text-sm leading-6 text-neutral-600">
+            디자인 파일이 없어도 문의할 수 있습니다. 로고, 참고 이미지, 원하는 스타일만
+            알려주시면 제작 가능 여부를 상담해드립니다.
+          </p>
+
+          <div className="mt-6 grid gap-3">
+            {[
+              { value: "has_file", label: "파일이 있습니다" },
+              { value: "no_file", label: "아직 파일이 없습니다" },
+              { value: "need_consulting", label: "상담이 필요합니다" },
+            ].map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() =>
+                  setForm({
+                    ...form,
+                    designFileStatus: option.value as FormState["designFileStatus"],
+                  })
+                }
+                className={`rounded-2xl border p-4 text-left text-sm font-semibold ${
+                  form.designFileStatus === option.value
+                    ? "border-black bg-black text-white"
+                    : "border-neutral-200 bg-white"
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {step === 5 && (
+        <section className="space-y-5">
+          <h2 className="text-2xl font-bold">연락처 정보를 입력해주세요.</h2>
+
+          <input
+            className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="회사명 또는 브랜드명"
+            value={form.companyName}
+            onChange={(e) => setForm({ ...form, companyName: e.target.value })}
+          />
+          <input
+            className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="담당자명"
+            value={form.managerName}
+            onChange={(e) => setForm({ ...form, managerName: e.target.value })}
+          />
+          <input
+            className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="연락처"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          />
+          <input
+            className="w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="이메일"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+          <textarea
+            className="min-h-32 w-full rounded-xl border border-neutral-300 px-4 py-3"
+            placeholder="문의 내용을 입력해주세요."
+            value={form.message}
+            onChange={(e) => setForm({ ...form, message: e.target.value })}
+          />
+
+          <label className="flex items-start gap-3 text-sm text-neutral-700">
+            <input
+              type="checkbox"
+              checked={form.privacyAgreed}
+              onChange={(e) => setForm({ ...form, privacyAgreed: e.target.checked })}
+              className="mt-1"
+            />
+            개인정보 수집 및 이용에 동의합니다.
+          </label>
+        </section>
+      )}
+
+      {step === 6 && (
+        <section>
+          <h2 className="text-2xl font-bold">입력 내용을 확인해주세요.</h2>
+          <div className="mt-6 space-y-3 rounded-2xl bg-neutral-50 p-5 text-sm">
+            <p>
+              <strong>라벨 종류:</strong> {form.labelTypes.join(", ")}
+            </p>
+            <p>
+              <strong>사용 제품:</strong> {form.productTypes.join(", ")}
+            </p>
+            <p>
+              <strong>수량:</strong> {form.quantityText}
+            </p>
+            <p>
+              <strong>회사/브랜드:</strong> {form.companyName}
+            </p>
+            <p>
+              <strong>담당자:</strong> {form.managerName}
+            </p>
+            <p>
+              <strong>연락처:</strong> {form.phone}
+            </p>
+            <p>
+              <strong>이메일:</strong> {form.email}
+            </p>
+          </div>
+        </section>
+      )}
+
+      <div className="mt-8 flex justify-between">
+        <button
+          type="button"
+          onClick={prev}
+          disabled={step === 1 || loading}
+          className="rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-semibold disabled:opacity-40"
+        >
+          이전
+        </button>
+
+        {step < 6 ? (
+          <button
+            type="button"
+            onClick={next}
+            className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            다음
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={submit}
+            disabled={loading}
+            className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {loading ? "문의 내용을 접수 중입니다..." : "제출하기"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+4-9. Custom Order Page
+src/app/custom-order/page.tsx
+import { CustomOrderForm } from "@/components/forms/CustomOrderForm";
+
+export default function CustomOrderPage() {
+  return (
+    <main>
+      <section className="bg-neutral-50 px-5 py-20">
+        <div className="mx-auto max-w-7xl">
+          <p className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
+            CUSTOM ORDER
+          </p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight text-neutral-950 md:text-5xl">
+            의류 라벨 견적문의
+          </h1>
+          <p className="mt-5 max-w-2xl text-base leading-7 text-neutral-600">
+            필요한 라벨 종류와 수량, 제작 조건을 남겨주시면 제작 가능 여부와 견적을
+            안내드립니다.
+          </p>
+        </div>
+      </section>
+
+      <section className="px-5 py-16">
+        <CustomOrderForm />
+      </section>
+    </main>
+  );
+}
+4-10. Custom Order Complete Page
+src/app/custom-order/complete/page.tsx
+import Link from "next/link";
+
+type Props = {
+  searchParams: Promise<{
+    inquiryNumber?: string;
+  }>;
+};
+
+export default async function CompletePage({ searchParams }: Props) {
+  const params = await searchParams;
+  const inquiryNumber = params.inquiryNumber;
+
+  return (
+    <main className="px-5 py-24">
+      <div className="mx-auto max-w-2xl rounded-3xl border border-neutral-200 bg-white p-10 text-center shadow-sm">
+        {inquiryNumber ? (
+          <>
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-black text-2xl text-white">
+              ✓
+            </div>
+            <h1 className="mt-6 text-3xl font-bold">문의가 접수되었습니다.</h1>
+            <p className="mt-4 text-neutral-600">
+              확인 후 담당자가 연락드리겠습니다.
+            </p>
+            <div className="mt-6 rounded-2xl bg-neutral-50 p-5 text-sm">
+              접수번호: <strong>{inquiryNumber}</strong>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className="text-2xl font-bold">접수된 문의 정보를 찾을 수 없습니다.</h1>
+            <p className="mt-4 text-neutral-600">견적 문의를 다시 진행해주세요.</p>
+          </>
+        )}
+
+        <div className="mt-8 flex justify-center gap-3">
+          <Link
+            href="/"
+            className="rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-semibold"
+          >
+            홈으로 이동
+          </Link>
+          <Link
+            href="/products"
+            className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            제품 더 보기
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+4-11. Admin Inquiry Table
+src/components/admin/StatusBadge.tsx
+const statusMap: Record<string, string> = {
+  new: "신규 문의",
+  consulting_required: "상담 필요",
+  quote_preparing: "견적 준비",
+  quote_sent: "견적 발송",
+  waiting_response: "응답 대기",
+  converted: "주문 전환",
+  on_hold: "보류",
+  completed: "완료",
+};
+
+export function StatusBadge({ status }: { status: string }) {
+  return (
+    <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-semibold text-neutral-700">
+      {statusMap[status] ?? status}
+    </span>
+  );
+}
+src/app/admin/inquiries/page.tsx
+import Link from "next/link";
+import { EmptyState } from "@/components/common/EmptyState";
+import { StatusBadge } from "@/components/admin/StatusBadge";
+
+async function getInquiries() {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/admin/inquiries`, {
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new Error("문의 목록을 불러오지 못했습니다.");
+  }
+
+  const json = await res.json();
+  return json.data.items;
+}
+
+export default async function AdminInquiriesPage() {
+  const inquiries = await getInquiries();
+
+  return (
+    <main className="px-5 py-10">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold">문의 관리</h1>
+          <p className="mt-2 text-sm text-neutral-500">접수된 견적 문의를 확인합니다.</p>
+        </div>
+
+        {inquiries.length === 0 ? (
+          <EmptyState title="아직 접수된 문의가 없습니다." />
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-neutral-50 text-neutral-500">
+                <tr>
+                  <th className="px-4 py-3">접수번호</th>
+                  <th className="px-4 py-3">브랜드명</th>
+                  <th className="px-4 py-3">담당자</th>
+                  <th className="px-4 py-3">수량</th>
+                  <th className="px-4 py-3">상태</th>
+                  <th className="px-4 py-3">접수일</th>
+                  <th className="px-4 py-3">상세</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inquiries.map((item: any) => (
+                  <tr key={item.id} className="border-t border-neutral-100">
+                    <td className="px-4 py-3 font-medium">{item.inquiry_number}</td>
+                    <td className="px-4 py-3">{item.brand_name || item.company_name}</td>
+                    <td className="px-4 py-3">{item.manager_name}</td>
+                    <td className="px-4 py-3">{item.quantity_text}</td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={item.status} />
+                    </td>
+                    <td className="px-4 py-3">
+                      {new Date(item.created_at).toLocaleDateString("ko-KR")}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Link
+                        href={`/admin/inquiries/${item.id}`}
+                        className="font-semibold underline"
+                      >
+                        보기
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
+5. 로컬 실행 및 연동 가이드
+1단계. 프로젝트 실행 준비
+npm install
+
+.env.local에 Supabase 정보를 입력합니다.
+
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+2단계. Supabase DB 세팅
+
+Supabase SQL Editor에서 DB 스키마 설계서의 SQL을 실행합니다.
+
+필수 테이블:
+
+product_categories
+products
+product_images
+production_methods
+label_packages
+portfolio_items
+portfolio_images
+faqs
+inquiries
+inquiry_label_types
+inquiry_product_types
+inquiry_files
+contact_messages
+company_settings
+admin_users
+
+Storage Bucket 생성:
+
+product-images       public
+portfolio-images     public
+company-assets       public
+inquiry-files        private
+3단계. 로컬 실행
+npm run dev
+
+브라우저에서 확인:
+
+http://localhost:3000
+http://localhost:3000/products
+http://localhost:3000/custom-order
+http://localhost:3000/admin/inquiries
+6. 실제 테스트 체크리스트
+Public 테스트
+[ ] Home 화면이 정상 노출되는가
+[ ] Header GNB 클릭 시 각 페이지로 이동되는가
+[ ] Products 목록이 DB에서 불러와지는가
+[ ] 제품이 없을 때 Empty State가 보이는가
+[ ] Custom Order 단계형 폼이 Step 1~6까지 이동되는가
+[ ] 필수값 누락 시 Validation 메시지가 보이는가
+[ ] 문의 제출 시 inquiries 테이블에 저장되는가
+[ ] inquiry_label_types에 선택 라벨이 저장되는가
+[ ] inquiry_product_types에 사용 제품이 저장되는가
+[ ] 완료 페이지에 접수번호가 표시되는가
+Admin 테스트
+[ ] /admin/inquiries에서 문의 목록이 보이는가
+[ ] 문의 상태 Badge가 정상 표시되는가
+[ ] 문의 상세 API가 정상 응답하는가
+[ ] 문의 상태 변경 PATCH가 가능한가
+[ ] 관리자 메모가 저장되는가
+7. AI 코딩 툴에 바로 넣을 최종 개발 요청 프롬프트
+
+아래를 그대로 Cursor, Replit, Codex에 붙여 넣으면 됩니다.
+
+너는 20년 차 최고 기술 책임자(CTO)이자 풀스택 개발 리더야.
+
+예스물산 의류 라벨 B2B 플랫폼 MVP를 Next.js App Router + TypeScript + Tailwind CSS + Supabase PostgreSQL로 구현해줘.
+
+프로젝트 목적:
+- 의류 라벨 제품 소개
+- 제작 사례 소개
+- 주문가이드 제공
+- 단계형 견적문의 접수
+- 관리자 문의 관리
+
+기술 스택:
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- Supabase PostgreSQL
+- Supabase Storage
+- zod
+- react-hook-form
+- lucide-react
+- clsx
+
+Public Routes:
+- /
+- /products
+- /products/[slug]
+- /custom-order
+- /custom-order/complete
+- /portfolio
+- /portfolio/[id]
+- /order-guide
+- /about
+- /contact
+
+Admin Routes:
+- /admin/login
+- /admin
+- /admin/inquiries
+- /admin/inquiries/[id]
+- /admin/products
+- /admin/portfolio
+- /admin/faq
+- /admin/settings
+
+DB Tables:
+- admin_users
+- product_categories
+- products
+- product_images
+- production_methods
+- label_packages
+- portfolio_items
+- portfolio_images
+- faqs
+- inquiries
+- inquiry_label_types
+- inquiry_product_types
+- inquiry_files
+- contact_messages
+- company_settings
+
+API Routes:
+- GET /api/products
+- GET /api/products/[slug]
+- GET /api/portfolio
+- GET /api/faq
+- POST /api/inquiries
+- POST /api/contact
+- GET /api/admin/dashboard
+- GET /api/admin/inquiries
+- GET /api/inquiries/[id]
+- PATCH /api/inquiries/[id]
+
+필수 구현:
+1. Header, Footer, GNB, QuoteCTASection 공통 컴포넌트 구현
+2. ProductCard, PortfolioCard, EmptyState, LoadingSkeleton, ErrorMessage 구현
+3. Products 목록 화면은 Supabase products 테이블에서 데이터를 조회
+4. Product Detail은 slug 기준으로 조회
+5. Custom Order는 6단계 폼으로 구현
+   - Step 1 라벨 종류 선택
+   - Step 2 사용 제품 선택
+   - Step 3 제작 조건 입력
+   - Step 4 파일 보유 여부 선택
+   - Step 5 고객 정보 입력
+   - Step 6 입력 내용 확인 및 제출
+6. Custom Order 제출 시 /api/inquiries로 POST
+7. inquiries, inquiry_label_types, inquiry_product_types, inquiry_files에 저장
+8. 완료 화면에서 접수번호 표시
+9. Admin Inquiry List에서 문의 목록 조회
+10. Admin Inquiry Detail에서 상태와 관리자 메모 수정 가능
+11. 모든 목록 화면에 Loading, Error, Empty State 구현
+12. 모든 폼에 Validation, Loading, Error, Success 상태 구현
+
+디자인:
+- White / Ivory / Black / Gray 중심
+- 프리미엄 B2B 패션 부자재 사이트 느낌
+- 넓은 여백
+- 카드형 레이아웃
+- 모바일 반응형 필수
+- 버튼 높이는 모바일 최소 44px 이상
+
+보안:
+- SUPABASE_SERVICE_ROLE_KEY는 서버 Route Handler에서만 사용
+- 클라이언트 컴포넌트에 service role key 노출 금지
+- inquiry-files bucket은 private로 가정
+- public 사용자는 문의 insert만 가능하고 관리자 조회는 서버 API에서 처리
+
+로컬 실행:
+- npm install
+- .env.local 설정
+- Supabase SQL migration 실행
+- npm run dev

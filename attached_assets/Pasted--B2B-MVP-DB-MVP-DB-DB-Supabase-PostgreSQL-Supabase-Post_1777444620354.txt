@@ -1,0 +1,375 @@
+예스물산 의류 라벨 B2B 플랫폼MVP DB 스키마 설계서
+
+MVP 최적화 DB 스택 추천추천 DB
+
+Supabase PostgreSQL
+
+추천 이유
+
+Supabase는 PostgreSQL 기반이라 관계형 데이터 설계에 강하고, 인증, 파일 스토리지, 관리자 CRUD, Row Level Security까지 빠르게 구성할 수 있습니다.이번 MVP는 제품/제작사례/FAQ 같은 콘텐츠 데이터와 견적문의/첨부파일/관리자 상태 관리 데이터가 함께 필요하므로 Firebase보다 Supabase/PostgreSQL이 더 적합합니다.
+
+핵심 테이블 구성 요약
+
+MVP 기준 핵심 테이블은 아래와 같습니다.
+
+admin_users
+
+product_categories
+
+products
+
+product_images
+
+production_methods
+
+label_packages
+
+portfolio_items
+
+portfolio_images
+
+faqs
+
+inquiries
+
+inquiry_label_types
+
+inquiry_product_types
+
+inquiry_files
+
+contact_messages
+
+company_settings
+
+확장 고려 테이블은 아래와 같습니다.
+
+customers
+
+quotes
+
+orders
+
+order_status_logs
+
+samplebook_requests
+
+consultation_requests
+
+MVP에서는 customers, quotes, orders까지는 필수는 아니지만, 향후 고객 마이페이지/재주문/CRM 확장을 고려하면 초기에 테이블만 만들어두는 것도 좋습니다.
+
+핵심 테이블 명세서3-1. admin_users
+
+관리자 계정 테이블입니다.Supabase Auth를 사용할 경우 auth.users와 연결해서 사용합니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	관리자 내부 IDauth_user_id	UUID	Unique, FK → auth.users.id, Nullable	Supabase Auth 사용자 IDname	VARCHAR(100)	Not Null	관리자 이름email	VARCHAR(255)	Not Null, Unique	관리자 이메일role	VARCHAR(50)	Not Null, Default 'admin'	권한. super_admin, admin, manageris_active	BOOLEAN	Not Null, Default true	계정 활성 여부last_login_at	TIMESTAMP	Nullable	마지막 로그인 시간created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일비고MVP에서는 관리자 1~2명만 사용해도 됩니다.장기적으로 권한 분리를 위해 role 컬럼을 둡니다.3-2. product_categories
+
+제품 카테고리 테이블입니다.예: 케어라벨, 브랜드라벨, 직조라벨, 행택 등.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	카테고리 IDname	VARCHAR(100)	Not Null	카테고리명slug	VARCHAR(100)	Not Null, Unique	URL용 식별자description	TEXT	Nullable	카테고리 설명sort_order	INT	Not Null, Default 0	노출 순서is_active	BOOLEAN	Not Null, Default true	노출 여부created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일예시 데이터care-label / 케어라벨brand-label / 브랜드라벨size-label / 사이즈라벨woven-label / 직조라벨printed-label / 인쇄라벨hang-tag / 행택leather-label / 가죽라벨silicone-rubber-label / 실리콘/고무라벨patch-wappen / 와펜/패치apparel-supplies / 의류 부자재3-3. products
+
+제품 상세 정보 테이블입니다.제품 목록과 제품 상세 화면에서 사용됩니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	제품 IDcategory_id	UUID	FK → product_categories.id, Not Null	제품 카테고리 IDname	VARCHAR(150)	Not Null	제품명slug	VARCHAR(150)	Not Null, Unique	제품 상세 URL용 slugshort_description	VARCHAR(300)	Not Null	카드용 짧은 설명description	TEXT	Not Null	상세 설명main_image_url	TEXT	Nullable	대표 이미지 URLuse_positions	TEXT[]	Default '{}'	사용 위치 배열recommended_products	TEXT[]	Default '{}'	추천 제품군 배열material_options	TEXT[]	Default '{}'	소재 옵션 배열production_options	TEXT[]	Default '{}'	제작 옵션 배열min_quantity_text	VARCHAR(100)	Nullable	최소 수량 안내is_featured	BOOLEAN	Not Null, Default false	홈 대표 제품 노출 여부is_active	BOOLEAN	Not Null, Default true	노출 여부sort_order	INT	Not Null, Default 0	정렬 순서created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일비고use_positions, recommended_products, material_options, production_options는 MVP에서는 TEXT[] 배열로 처리하는 것이 빠릅니다.옵션을 관리자에서 세밀하게 관리해야 하면 추후 별도 테이블로 분리합니다.3-4. product_images
+
+제품 상세 이미지 관리 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	이미지 IDproduct_id	UUID	FK → products.id, Not Null	연결 제품 IDimage_url	TEXT	Not Null	이미지 URLalt_text	VARCHAR(255)	Nullable	이미지 대체 텍스트sort_order	INT	Not Null, Default 0	이미지 노출 순서is_active	BOOLEAN	Not Null, Default true	노출 여부created_at	TIMESTAMP	Not Null, Default now()	생성일삭제 정책
+
+제품 삭제 시 관련 이미지도 함께 삭제합니다.
+
+products 1 product_imagesON DELETE CASCADE3-5. production_methods
+
+제작 방식 테이블입니다.예: 직조, 인쇄, 가죽 각인/인쇄, 실리콘/고무, 행택 인쇄, 와펜/패치.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	제작 방식 IDname	VARCHAR(100)	Not Null	제작 방식명slug	VARCHAR(100)	Not Null, Unique	URL/식별자short_description	VARCHAR(300)	Nullable	짧은 설명description	TEXT	Nullable	상세 설명image_url	TEXT	Nullable	대표 이미지sort_order	INT	Not Null, Default 0	노출 순서is_active	BOOLEAN	Not Null, Default true	노출 여부created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일3-6. label_packages
+
+홈 화면의 브랜드 패키지 섹션에 사용됩니다.예: 스타터 패키지, 브랜드 패키지, 프리미엄 패키지, 유니폼 패키지, 스포츠웨어 패키지.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	패키지 IDname	VARCHAR(100)	Not Null	패키지명slug	VARCHAR(100)	Not Null, Unique	식별자target_customer	VARCHAR(150)	Nullable	추천 고객description	TEXT	Not Null	패키지 설명included_items	TEXT[]	Default '{}'	포함 품목image_url	TEXT	Nullable	대표 이미지sort_order	INT	Not Null, Default 0	노출 순서is_active	BOOLEAN	Not Null, Default true	노출 여부created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일3-7. portfolio_items
+
+제작 사례 목록/상세 화면에 사용됩니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	제작 사례 IDtitle	VARCHAR(200)	Not Null	제작 사례 제목slug	VARCHAR(200)	Unique, Nullable	상세 URL용 sluglabel_type	VARCHAR(100)	Not Null	라벨 종류product_type	VARCHAR(100)	Not Null	적용 제품production_method	VARCHAR(100)	Not Null	제작 방식use_position	VARCHAR(150)	Nullable	사용 위치image_url	TEXT	Nullable	대표 이미지 URLdescription	VARCHAR(500)	Not Null	카드용 짧은 설명detail_description	TEXT	Nullable	상세 설명tags	TEXT[]	Default '{}'	태그 배열is_featured	BOOLEAN	Not Null, Default false	홈 추천 노출 여부is_active	BOOLEAN	Not Null, Default true	노출 여부sort_order	INT	Not Null, Default 0	정렬 순서created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일비고MVP에서는 label_type, product_type, production_method를 문자열로 둬도 충분합니다.고도화 시 각각 별도 테이블 FK로 정규화할 수 있습니다.3-8. portfolio_images
+
+제작 사례 상세 이미지 갤러리용 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	이미지 IDportfolio_item_id	UUID	FK → portfolio_items.id, Not Null	제작 사례 IDimage_url	TEXT	Not Null	이미지 URLalt_text	VARCHAR(255)	Nullable	대체 텍스트sort_order	INT	Not Null, Default 0	이미지 순서is_active	BOOLEAN	Not Null, Default true	노출 여부created_at	TIMESTAMP	Not Null, Default now()	생성일삭제 정책portfolio_items 1 portfolio_imagesON DELETE CASCADE3-9. faqs
+
+주문가이드와 Contact 화면에서 사용하는 FAQ 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	FAQ IDcategory	VARCHAR(50)	Not Null	FAQ 카테고리question	TEXT	Not Null	질문answer	TEXT	Not Null	답변sort_order	INT	Not Null, Default 0	정렬 순서is_active	BOOLEAN	Not Null, Default true	노출 여부created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일FAQ category 추천값orderfilecare_labeldeliverysamplepaymentetc3-10. inquiries
+
+단계형 견적문의의 핵심 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	문의 IDinquiry_number	VARCHAR(50)	Not Null, Unique	접수번호. 예: YM-20260429-0001company_name	VARCHAR(150)	Not Null	회사명 또는 브랜드명brand_name	VARCHAR(150)	Nullable	브랜드명manager_name	VARCHAR(100)	Not Null	담당자명phone	VARCHAR(50)	Not Null	연락처email	VARCHAR(255)	Not Null	이메일size_text	VARCHAR(150)	Nullable	예상 사이즈quantity_text	VARCHAR(150)	Not Null	예상 수량material	VARCHAR(100)	Nullable	원하는 소재color_count	VARCHAR(50)	Nullable	컬러 수folding_method	VARCHAR(100)	Nullable	접지 방식sewing_position	VARCHAR(150)	Nullable	봉제 위치due_date	DATE	Nullable	희망 납기일design_file_status	VARCHAR(30)	Not Null, Default 'need_consulting'	파일 보유 상태message	TEXT	Nullable	문의 내용privacy_agreed	BOOLEAN	Not Null, Default false	개인정보 동의 여부status	VARCHAR(50)	Not Null, Default 'new'	문의 처리 상태admin_memo	TEXT	Nullable	관리자 메모assigned_admin_id	UUID	FK → admin_users.id, Nullable	담당 관리자 IDcreated_at	TIMESTAMP	Not Null, Default now()	접수일updated_at	TIMESTAMP	Not Null, Default now()	수정일design_file_status 추천값has_fileno_fileneed_consultingstatus 추천값newconsulting_requiredquote_preparingquote_sentwaiting_responseconvertedon_holdcompleted비고labelTypes, productTypes는 배열로 넣을 수도 있지만, 필터/통계/확장성을 고려해 별도 연결 테이블로 분리하는 것을 추천합니다.그래서 inquiry_label_types, inquiry_product_types를 따로 둡니다.3-11. inquiry_label_types
+
+하나의 문의에 여러 라벨 종류가 선택될 수 있으므로 N 연결 테이블로 설계합니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	IDinquiry_id	UUID	FK → inquiries.id, Not Null	문의 IDlabel_type	VARCHAR(100)	Not Null	선택한 라벨 종류created_at	TIMESTAMP	Not Null, Default now()	생성일예시 label_typecare_labelbrand_labelsize_labelhang_tagwoven_labelprinted_labelleather_labelsilicone_rubber_labelpatch_wappenapparel_suppliesetc제약 추천Unique(inquiry_id, label_type)3-12. inquiry_product_types
+
+하나의 문의에 여러 사용 제품이 선택될 수 있으므로 N 연결 테이블로 설계합니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	IDinquiry_id	UUID	FK → inquiries.id, Not Null	문의 IDproduct_type	VARCHAR(100)	Not Null	사용 제품 종류created_at	TIMESTAMP	Not Null, Default now()	생성일예시 product_typet_shirtshirthoodie_sweatshirtpantsouterkidssportswearbag_goodsuniformetc제약 추천Unique(inquiry_id, product_type)3-13. inquiry_files
+
+견적문의 파일 첨부 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	파일 IDinquiry_id	UUID	FK → inquiries.id, Not Null	연결 문의 IDfile_name	VARCHAR(255)	Not Null	원본 파일명file_url	TEXT	Not Null	Supabase Storage URLfile_path	TEXT	Nullable	Storage 내부 경로file_type	VARCHAR(50)	Nullable	확장자 또는 MIME 타입file_size	BIGINT	Nullable	파일 크기 byteuploaded_at	TIMESTAMP	Not Null, Default now()	업로드 시간허용 파일.ai.pdf.eps.psd.png.jpg.jpeg.zip삭제 정책inquiries 1 inquiry_filesON DELETE CASCADE3-14. contact_messages
+
+Contact 화면의 일반 문의, 샘플북, 상담 예약 진입 문의를 저장하는 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	문의 IDname	VARCHAR(100)	Not Null	이름/담당자명company_name	VARCHAR(150)	Nullable	회사명/브랜드명phone	VARCHAR(50)	Not Null	연락처email	VARCHAR(255)	Nullable	이메일inquiry_type	VARCHAR(50)	Not Null	문의 유형message	TEXT	Not Null	문의 내용privacy_agreed	BOOLEAN	Not Null, Default false	개인정보 동의status	VARCHAR(50)	Not Null, Default 'new'	처리 상태admin_memo	TEXT	Nullable	관리자 메모created_at	TIMESTAMP	Not Null, Default now()	접수일updated_at	TIMESTAMP	Not Null, Default now()	수정일inquiry_type 추천값quotesamplebookconsultinggeneralstatus 추천값newreviewingcontactedcompletedon_hold3-15. company_settings
+
+Footer, Contact, About 화면에서 사용하는 회사 기본 정보 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	설정 IDcompany_name	VARCHAR(150)	Not Null	회사명tagline	VARCHAR(255)	Nullable	한 줄 소개representative_name	VARCHAR(100)	Nullable	대표자명business_number	VARCHAR(50)	Nullable	사업자등록번호address	TEXT	Nullable	주소phone	VARCHAR(50)	Nullable	대표 전화email	VARCHAR(255)	Nullable	대표 이메일operation_hours	VARCHAR(255)	Nullable	운영시간kakao_channel_url	TEXT	Nullable	카카오 채널 URLinstagram_url	TEXT	Nullable	인스타그램 URLmap_embed_url	TEXT	Nullable	지도 임베드 URLinquiry_receiver_email	VARCHAR(255)	Nullable	문의 수신 이메일updated_at	TIMESTAMP	Not Null, Default now()	수정일비고일반적으로 이 테이블은 row 1개만 사용합니다.id 대신 고정 key를 둘 수도 있지만, Supabase에서는 UUID PK가 관리하기 편합니다.4. 확장 고려 테이블
+
+아래 테이블은 MVP 1차에 꼭 구현하지 않아도 됩니다.하지만 고객 마이페이지, 견적서, 주문 진행, 재주문까지 갈 계획이면 DB 초기에 설계해두는 것이 좋습니다.
+
+4-1. customers
+
+향후 고객 마이페이지, 재주문, CRM용 고객 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	고객 IDauth_user_id	UUID	FK → auth.users.id, Unique, Nullable	고객 로그인 계정 IDcompany_name	VARCHAR(150)	Not Null	회사명brand_name	VARCHAR(150)	Nullable	브랜드명manager_name	VARCHAR(100)	Not Null	담당자명phone	VARCHAR(50)	Not Null	연락처email	VARCHAR(255)	Not Null	이메일business_type	VARCHAR(100)	Nullable	고객 유형memo	TEXT	Nullable	내부 메모is_active	BOOLEAN	Not Null, Default true	활성 여부created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일비고MVP에서는 inquiries에 고객 정보를 직접 저장합니다.추후 회원가입/마이페이지 도입 시 customers로 승격합니다.4-2. quotes
+
+견적서 관리 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	견적 IDinquiry_id	UUID	FK → inquiries.id, Not Null	연결 문의 IDcustomer_id	UUID	FK → customers.id, Nullable	고객 IDquote_number	VARCHAR(50)	Not Null, Unique	견적번호amount	NUMERIC(12,2)	Nullable	견적 금액quote_file_url	TEXT	Nullable	견적서 파일 URLstatus	VARCHAR(50)	Not Null, Default 'draft'	견적 상태sent_at	TIMESTAMP	Nullable	견적 발송일expired_at	TIMESTAMP	Nullable	견적 유효기간created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일status 추천값draftsentacceptedrejectedexpired4-3. orders
+
+주문 관리 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	주문 IDcustomer_id	UUID	FK → customers.id, Nullable	고객 IDinquiry_id	UUID	FK → inquiries.id, Nullable	원본 문의 IDquote_id	UUID	FK → quotes.id, Nullable	연결 견적 IDorder_number	VARCHAR(50)	Not Null, Unique	주문번호order_status	VARCHAR(50)	Not Null, Default 'created'	주문 상태production_status	VARCHAR(50)	Not Null, Default 'not_started'	제작 상태delivery_status	VARCHAR(50)	Not Null, Default 'not_shipped'	배송 상태total_amount	NUMERIC(12,2)	Nullable	주문 금액ordered_at	TIMESTAMP	Nullable	주문 확정일created_at	TIMESTAMP	Not Null, Default now()	생성일updated_at	TIMESTAMP	Not Null, Default now()	수정일production_status 추천값not_starteddesign_checkingsample_preparingproductioninspectioncompleteddelivery_status 추천값not_shippedpreparingshippeddelivered4-4. order_status_logs
+
+주문 상태 변경 이력 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	로그 IDorder_id	UUID	FK → orders.id, Not Null	주문 IDprevious_status	VARCHAR(50)	Nullable	이전 상태new_status	VARCHAR(50)	Not Null	변경 상태memo	TEXT	Nullable	변경 메모changed_by_admin_id	UUID	FK → admin_users.id, Nullable	변경 관리자created_at	TIMESTAMP	Not Null, Default now()	변경일4-5. samplebook_requests
+
+샘플북 신청을 Contact와 별도로 관리하고 싶을 때 사용하는 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	샘플북 신청 IDbrand_name	VARCHAR(150)	Not Null	브랜드명manager_name	VARCHAR(100)	Not Null	담당자명phone	VARCHAR(50)	Not Null	연락처email	VARCHAR(255)	Nullable	이메일address	TEXT	Not Null	수령 주소interested_label_types	TEXT[]	Default '{}'	관심 라벨 종류expected_order_timing	VARCHAR(100)	Nullable	예상 제작 시기message	TEXT	Nullable	문의 내용status	VARCHAR(50)	Not Null, Default 'new'	처리 상태created_at	TIMESTAMP	Not Null, Default now()	신청일updated_at	TIMESTAMP	Not Null, Default now()	수정일MVP 판단Contact 폼에서 샘플북 신청만 간단히 받을 거면 contact_messages로 충분합니다.실제 샘플북 발송 관리까지 할 거면 별도 테이블을 추천합니다.4-6. consultation_requests
+
+상담 예약을 별도 관리할 때 사용하는 테이블입니다.
+
+Column	Type	Constraints	Descriptionid	UUID	PK, Default gen_random_uuid()	상담 예약 IDname	VARCHAR(100)	Not Null	신청자명company_name	VARCHAR(150)	Nullable	회사명/브랜드명phone	VARCHAR(50)	Not Null	연락처email	VARCHAR(255)	Nullable	이메일consultation_type	VARCHAR(50)	Not Null	상담 방식preferred_date	DATE	Nullable	희망 날짜preferred_time	VARCHAR(50)	Nullable	희망 시간message	TEXT	Nullable	상담 내용status	VARCHAR(50)	Not Null, Default 'new'	처리 상태created_at	TIMESTAMP	Not Null, Default now()	신청일updated_at	TIMESTAMP	Not Null, Default now()	수정일5. 테이블 간 관계 Relationships5-1. 제품 관련 관계product_categories 1 products하나의 제품 카테고리는 여러 제품을 가질 수 있습니다.products.category_id가 product_categories.id를 참조합니다.product_categories.id → products.category_idON DELETE RESTRICT삭제 정책
+
+카테고리에 제품이 연결되어 있으면 카테고리 삭제를 막는 것이 안전합니다.
+
+ON DELETE RESTRICTproducts 1 product_images하나의 제품은 여러 상세 이미지를 가질 수 있습니다.product_images.product_id가 products.id를 참조합니다.products.id → product_images.product_idON DELETE CASCADE삭제 정책
+
+제품이 삭제되면 관련 이미지 데이터도 함께 삭제합니다.
+
+5-2. 제작 사례 관련 관계portfolio_items 1 portfolio_images하나의 제작 사례는 여러 이미지를 가질 수 있습니다.portfolio_images.portfolio_item_id가 portfolio_items.id를 참조합니다.portfolio_items.id → portfolio_images.portfolio_item_idON DELETE CASCADE5-3. 견적문의 관련 관계inquiries 1 inquiry_label_types하나의 문의는 여러 라벨 종류를 선택할 수 있습니다.inquiry_label_types.inquiry_id가 inquiries.id를 참조합니다.inquiries.id → inquiry_label_types.inquiry_idON DELETE CASCADEinquiries 1 inquiry_product_types하나의 문의는 여러 사용 제품을 선택할 수 있습니다.inquiry_product_types.inquiry_id가 inquiries.id를 참조합니다.inquiries.id → inquiry_product_types.inquiry_idON DELETE CASCADEinquiries 1 inquiry_files하나의 문의는 여러 첨부파일을 가질 수 있습니다.inquiry_files.inquiry_id가 inquiries.id를 참조합니다.inquiries.id → inquiry_files.inquiry_idON DELETE CASCADEadmin_users 1 inquiries하나의 관리자가 여러 문의를 담당할 수 있습니다.inquiries.assigned_admin_id가 admin_users.id를 참조합니다.admin_users.id → inquiries.assigned_admin_idON DELETE SET NULL삭제 정책
+
+관리자가 삭제되어도 문의 데이터는 유지되어야 하므로 SET NULL을 사용합니다.
+
+5-4. 확장 관계customers 1 inquiries
+
+고객 마이페이지 확장 시 사용합니다.
+
+customers.id → inquiries.customer_idON DELETE SET NULL
+
+현재 MVP의 inquiries에는 customer_id를 넣지 않아도 됩니다.하지만 확장성을 위해 넣고 싶다면 Nullable FK로 추가할 수 있습니다.
+
+inquiries 1 quotes
+
+하나의 문의에 여러 견적 버전이 생길 수 있습니다.
+
+inquiries.id → quotes.inquiry_idON DELETE CASCADEcustomers 1 quotes
+
+한 고객은 여러 견적을 받을 수 있습니다.
+
+customers.id → quotes.customer_idON DELETE SET NULLquotes 1:1 또는 1 orders
+
+보통 하나의 승인된 견적이 하나의 주문으로 전환됩니다.하지만 견적 분할 주문 가능성을 고려하면 1도 허용할 수 있습니다.
+
+quotes.id → orders.quote_idON DELETE SET NULLorders 1 order_status_logs
+
+하나의 주문은 여러 상태 변경 이력을 가집니다.
+
+orders.id → order_status_logs.order_idON DELETE CASCADE6. 성능 및 확장성 팁6-1. 필수 인덱스 추천제품 조회용CREATE INDEX idx_products_category_id ON products(category_id);CREATE INDEX idx_products_slug ON products(slug);CREATE INDEX idx_products_is_active ON products(is_active);CREATE INDEX idx_products_sort_order ON products(sort_order);제작 사례 조회용CREATE INDEX idx_portfolio_items_label_type ON portfolio_items(label_type);CREATE INDEX idx_portfolio_items_product_type ON portfolio_items(product_type);CREATE INDEX idx_portfolio_items_production_method ON portfolio_items(production_method);CREATE INDEX idx_portfolio_items_is_featured ON portfolio_items(is_featured);CREATE INDEX idx_portfolio_items_is_active ON portfolio_items(is_active);문의 관리용CREATE INDEX idx_inquiries_inquiry_number ON inquiries(inquiry_number);CREATE INDEX idx_inquiries_status ON inquiries(status);CREATE INDEX idx_inquiries_created_at ON inquiries(created_at DESC);CREATE INDEX idx_inquiries_email ON inquiries(email);CREATE INDEX idx_inquiries_phone ON inquiries(phone);문의 필터/통계용CREATE INDEX idx_inquiry_label_types_inquiry_id ON inquiry_label_types(inquiry_id);CREATE INDEX idx_inquiry_label_types_label_type ON inquiry_label_types(label_type);
+
+CREATE INDEX idx_inquiry_product_types_inquiry_id ON inquiry_product_types(inquiry_id);CREATE INDEX idx_inquiry_product_types_product_type ON inquiry_product_types(product_type);FAQ 조회용CREATE INDEX idx_faqs_category ON faqs(category);CREATE INDEX idx_faqs_is_active ON faqs(is_active);CREATE INDEX idx_faqs_sort_order ON faqs(sort_order);6-2. 검색 기능 확장 팁
+
+관리자 문의 목록에서 브랜드명, 담당자명, 이메일, 연락처 검색이 필요합니다.
+
+초기에는 ILIKE 검색으로 충분합니다.
+
+WHERE company_name ILIKE '%검색어%'OR manager_name ILIKE '%검색어%'OR email ILIKE '%검색어%'OR phone ILIKE '%검색어%'
+
+문의가 많아지면 PostgreSQL Full Text Search 또는 trigram index를 고려합니다.
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm;CREATE INDEX idx_inquiries_company_name_trgm ON inquiries USING gin (company_name gin_trgm_ops);CREATE INDEX idx_inquiries_manager_name_trgm ON inquiries USING gin (manager_name gin_trgm_ops);6-3. 통계 기능 확장 팁
+
+향후 관리자 대시보드에서 아래 지표가 필요해질 수 있습니다.
+
+일별 문의 수월별 문의 수제품별 문의 비율라벨 종류별 문의 비율견적 전환율주문 전환율재주문율
+
+이를 위해 inquiries.created_at, inquiries.status, inquiry_label_types.label_type 인덱스가 중요합니다.
+
+고도화 시에는 통계 전용 View를 만들면 좋습니다.
+
+CREATE VIEW monthly_inquiry_stats ASSELECTDATE_TRUNC('month', created_at) AS month,COUNT(*) AS inquiry_countFROM inquiriesGROUP BY DATE_TRUNC('month', created_at);6-4. 파일 스토리지 설계 팁
+
+Supabase Storage bucket은 아래처럼 나누는 것을 추천합니다.
+
+product-imagesportfolio-imagesinquiry-filescompany-assets파일 경로 예시inquiry-files/{inquiry_id}/{timestamp}_{file_name}product-images/{product_id}/{file_name}portfolio-images/{portfolio_item_id}/{file_name}주의사항inquiry-files는 고객 디자인 파일이 포함될 수 있으므로 public bucket으로 두면 안 됩니다.관리자만 접근 가능한 private bucket으로 설정하는 것이 안전합니다.제품 이미지와 제작 사례 이미지는 public bucket 사용 가능.6-5. 개인정보 보호 설계 팁
+
+inquiries, contact_messages, customers에는 개인정보가 들어갑니다.
+
+따라서 아래 정책이 필요합니다.
+
+Public 사용자는 insert만 가능Public 사용자는 select/update/delete 불가Admin만 select/update 가능관리자 인증 필수
+
+Supabase RLS 정책을 반드시 적용해야 합니다.
+
+Mermaid ERD
+
+Supabase SQL 생성 예시
+
+아래는 AI 코딩 툴에 바로 줄 수 있는 초기 SQL 예시입니다.실제 프로젝트에서는 이 SQL을 supabase/migrations/001_initial_schema.sql 같은 파일로 관리하면 좋습니다.
+
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
+CREATE TABLE admin_users (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),auth_user_id UUID UNIQUE,name VARCHAR(100) NOT NULL,email VARCHAR(255) NOT NULL UNIQUE,role VARCHAR(50) NOT NULL DEFAULT 'admin',is_active BOOLEAN NOT NULL DEFAULT true,last_login_at TIMESTAMP,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE product_categories (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),name VARCHAR(100) NOT NULL,slug VARCHAR(100) NOT NULL UNIQUE,description TEXT,sort_order INT NOT NULL DEFAULT 0,is_active BOOLEAN NOT NULL DEFAULT true,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE products (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),category_id UUID NOT NULL REFERENCES product_categories(id) ON DELETE RESTRICT,name VARCHAR(150) NOT NULL,slug VARCHAR(150) NOT NULL UNIQUE,short_description VARCHAR(300) NOT NULL,description TEXT NOT NULL,main_image_url TEXT,use_positions TEXT[] DEFAULT '{}',recommended_products TEXT[] DEFAULT '{}',material_options TEXT[] DEFAULT '{}',production_options TEXT[] DEFAULT '{}',min_quantity_text VARCHAR(100),is_featured BOOLEAN NOT NULL DEFAULT false,is_active BOOLEAN NOT NULL DEFAULT true,sort_order INT NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE product_images (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),product_id UUID NOT NULL REFERENCES products(id) ON DELETE CASCADE,image_url TEXT NOT NULL,alt_text VARCHAR(255),sort_order INT NOT NULL DEFAULT 0,is_active BOOLEAN NOT NULL DEFAULT true,created_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE production_methods (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),name VARCHAR(100) NOT NULL,slug VARCHAR(100) NOT NULL UNIQUE,short_description VARCHAR(300),description TEXT,image_url TEXT,sort_order INT NOT NULL DEFAULT 0,is_active BOOLEAN NOT NULL DEFAULT true,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE label_packages (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),name VARCHAR(100) NOT NULL,slug VARCHAR(100) NOT NULL UNIQUE,target_customer VARCHAR(150),description TEXT NOT NULL,included_items TEXT[] DEFAULT '{}',image_url TEXT,sort_order INT NOT NULL DEFAULT 0,is_active BOOLEAN NOT NULL DEFAULT true,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE portfolio_items (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),title VARCHAR(200) NOT NULL,slug VARCHAR(200) UNIQUE,label_type VARCHAR(100) NOT NULL,product_type VARCHAR(100) NOT NULL,production_method VARCHAR(100) NOT NULL,use_position VARCHAR(150),image_url TEXT,description VARCHAR(500) NOT NULL,detail_description TEXT,tags TEXT[] DEFAULT '{}',is_featured BOOLEAN NOT NULL DEFAULT false,is_active BOOLEAN NOT NULL DEFAULT true,sort_order INT NOT NULL DEFAULT 0,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE portfolio_images (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),portfolio_item_id UUID NOT NULL REFERENCES portfolio_items(id) ON DELETE CASCADE,image_url TEXT NOT NULL,alt_text VARCHAR(255),sort_order INT NOT NULL DEFAULT 0,is_active BOOLEAN NOT NULL DEFAULT true,created_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE faqs (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),category VARCHAR(50) NOT NULL,question TEXT NOT NULL,answer TEXT NOT NULL,sort_order INT NOT NULL DEFAULT 0,is_active BOOLEAN NOT NULL DEFAULT true,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE inquiries (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),inquiry_number VARCHAR(50) NOT NULL UNIQUE,company_name VARCHAR(150) NOT NULL,brand_name VARCHAR(150),manager_name VARCHAR(100) NOT NULL,phone VARCHAR(50) NOT NULL,email VARCHAR(255) NOT NULL,size_text VARCHAR(150),quantity_text VARCHAR(150) NOT NULL,material VARCHAR(100),color_count VARCHAR(50),folding_method VARCHAR(100),sewing_position VARCHAR(150),due_date DATE,design_file_status VARCHAR(30) NOT NULL DEFAULT 'need_consulting',message TEXT,privacy_agreed BOOLEAN NOT NULL DEFAULT false,status VARCHAR(50) NOT NULL DEFAULT 'new',admin_memo TEXT,assigned_admin_id UUID REFERENCES admin_users(id) ON DELETE SET NULL,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE inquiry_label_types (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),inquiry_id UUID NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE,label_type VARCHAR(100) NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT now(),UNIQUE(inquiry_id, label_type));
+
+CREATE TABLE inquiry_product_types (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),inquiry_id UUID NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE,product_type VARCHAR(100) NOT NULL,created_at TIMESTAMP NOT NULL DEFAULT now(),UNIQUE(inquiry_id, product_type));
+
+CREATE TABLE inquiry_files (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),inquiry_id UUID NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE,file_name VARCHAR(255) NOT NULL,file_url TEXT NOT NULL,file_path TEXT,file_type VARCHAR(50),file_size BIGINT,uploaded_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE contact_messages (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),name VARCHAR(100) NOT NULL,company_name VARCHAR(150),phone VARCHAR(50) NOT NULL,email VARCHAR(255),inquiry_type VARCHAR(50) NOT NULL,message TEXT NOT NULL,privacy_agreed BOOLEAN NOT NULL DEFAULT false,status VARCHAR(50) NOT NULL DEFAULT 'new',admin_memo TEXT,created_at TIMESTAMP NOT NULL DEFAULT now(),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE TABLE company_settings (id UUID PRIMARY KEY DEFAULT gen_random_uuid(),company_name VARCHAR(150) NOT NULL,tagline VARCHAR(255),representative_name VARCHAR(100),business_number VARCHAR(50),address TEXT,phone VARCHAR(50),email VARCHAR(255),operation_hours VARCHAR(255),kakao_channel_url TEXT,instagram_url TEXT,map_embed_url TEXT,inquiry_receiver_email VARCHAR(255),updated_at TIMESTAMP NOT NULL DEFAULT now());
+
+CREATE INDEX idx_products_category_id ON products(category_id);CREATE INDEX idx_products_slug ON products(slug);CREATE INDEX idx_products_is_active ON products(is_active);CREATE INDEX idx_products_sort_order ON products(sort_order);
+
+CREATE INDEX idx_portfolio_items_label_type ON portfolio_items(label_type);CREATE INDEX idx_portfolio_items_product_type ON portfolio_items(product_type);CREATE INDEX idx_portfolio_items_production_method ON portfolio_items(production_method);CREATE INDEX idx_portfolio_items_is_featured ON portfolio_items(is_featured);CREATE INDEX idx_portfolio_items_is_active ON portfolio_items(is_active);
+
+CREATE INDEX idx_inquiries_inquiry_number ON inquiries(inquiry_number);CREATE INDEX idx_inquiries_status ON inquiries(status);CREATE INDEX idx_inquiries_created_at ON inquiries(created_at DESC);CREATE INDEX idx_inquiries_email ON inquiries(email);CREATE INDEX idx_inquiries_phone ON inquiries(phone);
+
+CREATE INDEX idx_inquiry_label_types_inquiry_id ON inquiry_label_types(inquiry_id);CREATE INDEX idx_inquiry_label_types_label_type ON inquiry_label_types(label_type);
+
+CREATE INDEX idx_inquiry_product_types_inquiry_id ON inquiry_product_types(inquiry_id);CREATE INDEX idx_inquiry_product_types_product_type ON inquiry_product_types(product_type);
+
+CREATE INDEX idx_faqs_category ON faqs(category);CREATE INDEX idx_faqs_is_active ON faqs(is_active);CREATE INDEX idx_faqs_sort_order ON faqs(sort_order);9. AI 코딩 툴용 복사용 프롬프트
+
+아래를 그대로 Replit, Cursor, Codex 등에 붙여 넣으면 됩니다.
+
+너는 20년 차 시니어 데이터베이스 아키텍트이자 백엔드 전문가야.
+
+예스물산 의류 라벨 B2B 플랫폼 MVP를 위한 Supabase PostgreSQL DB 스키마를 구현해줘.
+
+서비스 개요:
+
+의류 브랜드, 쇼핑몰, 봉제공장, 유니폼 업체가 의류 라벨 제품을 확인하고 단계형 견적문의를 남기는 B2B 웹사이트
+
+Public 화면: Home, Products, Product Detail, Custom Order, Portfolio, Order Guide, About, Contact
+
+Admin 화면: Dashboard, Inquiry List, Inquiry Detail, Products 관리, Portfolio 관리, FAQ 관리, Settings
+
+필수 테이블:
+
+admin_users
+
+product_categories
+
+products
+
+product_images
+
+production_methods
+
+label_packages
+
+portfolio_items
+
+portfolio_images
+
+faqs
+
+inquiries
+
+inquiry_label_types
+
+inquiry_product_types
+
+inquiry_files
+
+contact_messages
+
+company_settings
+
+확장 고려 테이블:
+
+customers
+
+quotes
+
+orders
+
+order_status_logs
+
+samplebook_requests
+
+consultation_requests
+
+구현 요구사항:
+
+UUID PK 사용
+
+created_at, updated_at 컬럼 기본 포함
+
+제품 카테고리와 제품은 1
+
+제품과 제품 이미지는 1
+
+제작 사례와 제작 사례 이미지는 1
+
+문의와 라벨 종류는 1 연결 테이블로 관리
+
+문의와 사용 제품 종류는 1 연결 테이블로 관리
+
+문의와 첨부파일은 1
+
+관리자와 문의는 assigned_admin_id로 연결
+
+제품, 제작 사례, FAQ는 is_active와 sort_order로 노출 관리
+
+문의 상태는 status 컬럼으로 관리
+
+파일 첨부는 inquiry_files에 저장하고 Supabase Storage URL을 저장
+
+제품/사례/FAQ/문의 목록에 필요한 인덱스를 생성
+
+public 사용자는 문의 insert만 가능하도록 RLS 정책을 고려
+
+admin만 select/update/delete 가능하도록 확장 가능하게 설계
+
+DB는 Supabase PostgreSQL 기준으로 SQL migration 파일 형태로 작성해줘.
+
+정리하면, MVP에서는 콘텐츠 관리 테이블과 견적문의 관리 테이블을 확실히 분리하는 것이 핵심입니다.
+
+가장 중요한 테이블은 다음 5개입니다.
+
+productsportfolio_itemsfaqsinquiriesinquiry_files
+
+여기에 inquiry_label_types, inquiry_product_types를 붙이면, 나중에 “어떤 라벨 문의가 가장 많은지”, “어떤 제품군에서 문의가 많은지” 같은 통계까지 자연스럽게 확장할 수 있습니다
