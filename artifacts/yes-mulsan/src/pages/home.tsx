@@ -15,7 +15,7 @@ export default function Home() {
       const rect = sectionRef.current.getBoundingClientRect();
       const totalScroll = sectionRef.current.offsetHeight - window.innerHeight;
       const scrolled = -rect.top;
-      const p = Math.max(0, Math.min(1, scrolled / 180));
+      const p = Math.max(0, Math.min(1, scrolled / 80));
       setProgress(p);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -23,7 +23,7 @@ export default function Home() {
   }, []);
 
   const imageOpacity = 1 - progress * 0.55;
-  const textOpacity = Math.max(0, Math.min(1, (progress - 0.25) / 0.5));
+  const textOpacity = Math.max(0, Math.min(1, (progress - 0.1) / 0.4));
   const textY = (1 - textOpacity) * 32;
 
   return (
