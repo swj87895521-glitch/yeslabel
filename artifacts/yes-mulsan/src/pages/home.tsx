@@ -15,7 +15,7 @@ export default function Home() {
             alt="예스물산 라벨 제품 쇼케이스"
             className="absolute right-0 top-0 h-full w-[60%] object-cover object-left"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#f5f0eb] via-[#f5f0eb]/90 to-[#f5f0eb]/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#f5f0eb] via-[#f5f0eb]/70 to-transparent" />
         </div>
         {/* Mobile image */}
         <div className="md:hidden w-full">
