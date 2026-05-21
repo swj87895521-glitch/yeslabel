@@ -49,7 +49,13 @@ export default function PortfolioDetail() {
           <div className="space-y-8 mb-20">
             <div className="aspect-[16/9] bg-muted overflow-hidden">
               {item.imageUrl ? (
-                <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground">No Image</div>
               )}

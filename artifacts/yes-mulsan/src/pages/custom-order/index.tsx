@@ -12,17 +12,10 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, ArrowRight, Check, UploadCloud } from "lucide-react";
 
 const LABEL_TYPES = [
-  { id: "care-label", name: "케어라벨" },
-  { id: "brand-label", name: "브랜드라벨" },
-  { id: "size-label", name: "사이즈라벨" },
   { id: "woven-label", name: "직조라벨" },
+  { id: "care-label", name: "케어라벨" },
   { id: "printed-label", name: "인쇄라벨" },
   { id: "hangtag", name: "행택" },
-  { id: "leather-label", name: "가죽라벨" },
-  { id: "silicone-rubber", name: "실리콘/고무라벨" },
-  { id: "wappen-patch", name: "와펜/패치" },
-  { id: "subsidiary", name: "의류부자재" },
-  { id: "other", name: "기타" },
 ];
 
 const PRODUCT_TYPES = [

@@ -1,47 +1,49 @@
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 // Layouts
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { Sidebar } from "@/components/layout/Sidebar";
 import { AdminSidebar } from "@/pages/admin/components/AdminSidebar";
+import { Seo } from "@/components/layout/Seo";
 
-// Pages
-import NotFound from "@/pages/not-found";
-import Home from "@/pages/home";
-import Products from "@/pages/products";
-import ProductDetail from "@/pages/products/[slug]";
-import Portfolio from "@/pages/portfolio";
-import PortfolioDetail from "@/pages/portfolio/[id]";
-import OrderGuide from "@/pages/order-guide";
-import About from "@/pages/about";
-import Contact from "@/pages/contact";
-import CustomOrder from "@/pages/custom-order";
-import CustomOrderComplete from "@/pages/custom-order/complete";
+const NotFound = lazy(() => import("@/pages/not-found"));
+const Home = lazy(() => import("@/pages/home"));
+const Products = lazy(() => import("@/pages/products"));
+const ProductDetail = lazy(() => import("@/pages/products/[slug]"));
+const Portfolio = lazy(() => import("@/pages/portfolio"));
+const PortfolioDetail = lazy(() => import("@/pages/portfolio/[id]"));
+const OrderGuide = lazy(() => import("@/pages/order-guide"));
+const About = lazy(() => import("@/pages/about"));
+const Contact = lazy(() => import("@/pages/contact"));
+const CustomOrder = lazy(() => import("@/pages/custom-order"));
+const CustomOrderComplete = lazy(() => import("@/pages/custom-order/complete"));
+const SelfDesign = lazy(() => import("@/pages/self-design"));
 
-// Admin pages
-import AdminLogin from "@/pages/admin/login";
-import AdminDashboard from "@/pages/admin/dashboard";
-import AdminInquiries from "@/pages/admin/inquiries";
-import AdminInquiryDetail from "@/pages/admin/inquiries/[id]";
-import AdminProducts from "@/pages/admin/products";
-import AdminPortfolio from "@/pages/admin/portfolio";
-import AdminFaq from "@/pages/admin/faq";
-import AdminSettings from "@/pages/admin/settings";
+const AdminLogin = lazy(() => import("@/pages/admin/login"));
+const AdminDashboard = lazy(() => import("@/pages/admin/dashboard"));
+const AdminInquiries = lazy(() => import("@/pages/admin/inquiries"));
+const AdminInquiryDetail = lazy(() => import("@/pages/admin/inquiries/[id]"));
+const AdminProducts = lazy(() => import("@/pages/admin/products"));
+const AdminPortfolio = lazy(() => import("@/pages/admin/portfolio"));
+const AdminFaq = lazy(() => import("@/pages/admin/faq"));
+const AdminSettings = lazy(() => import("@/pages/admin/settings"));
 
 const queryClient = new QueryClient();
 
 function MainLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen bg-background">
+      <Sidebar />
       <Header />
-      <main className="flex-1">
-        {children}
-      </main>
-      <Footer />
+      <div className="min-h-screen lg:ml-[180px]">
+        <main>{children}</main>
+        <Footer />
+      </div>
     </div>
   );
 }
@@ -137,6 +139,7 @@ function Router() {
             <Route path="/order-guide" component={OrderGuide} />
             <Route path="/about" component={About} />
             <Route path="/contact" component={Contact} />
+            <Route path="/self-design" component={SelfDesign} />
             <Route path="/custom-order" component={CustomOrder} />
             <Route path="/custom-order/complete" component={CustomOrderComplete} />
             <Route component={NotFound} />
@@ -152,7 +155,16 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <Seo />
+          <Suspense
+            fallback={
+              <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+                불러오는 중입니다.
+              </div>
+            }
+          >
+            <Router />
+          </Suspense>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 112">
+  <rect width="380" height="112" fill="none"/>
+  <rect x="24" y="25" width="332" height="62" fill="#111d2f" stroke="#0b1320" stroke-width="2"/>
+  <text x="82" y="61" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#f7f1e6">CARE</text>
+  <g fill="none" stroke="#f7f1e6" stroke-width="2" transform="translate(148 43)">
+    <rect width="24" height="24"/>
+    <path d="M42 0l24 24M66 0L42 24"/>
+    <circle cx="100" cy="12" r="12"/>
+    <path d="M134 3h34l-6 21h-22z"/>
+  </g>
+  <text x="304" y="65" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#c6a26b" letter-spacing="2">COTTON</text>
+</svg>

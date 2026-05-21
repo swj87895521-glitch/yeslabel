@@ -36,6 +36,8 @@ npm-debug.log
 yarn-error.log
 testem.log
 /typings
+dev-server*.log
+**/dev-server*.log
 
 # System Files
 .DS_Store

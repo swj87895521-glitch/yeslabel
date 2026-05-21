@@ -7,11 +7,13 @@ import { QuoteCTASection } from "@/components/layout/QuoteCTASection";
 
 const PORTFOLIO_CATEGORIES = [
   { id: "all", name: "전체보기" },
-  { id: "care-label", name: "케어라벨" },
-  { id: "brand-label", name: "브랜드라벨" },
-  { id: "hangtag", name: "행택" },
-  { id: "package", name: "패키지" },
+  { id: "직조라벨", name: "직조라벨" },
+  { id: "케어라벨", name: "케어라벨" },
+  { id: "인쇄라벨", name: "인쇄라벨" },
+  { id: "행택", name: "행택" },
 ];
+
+const HANDLED_LABEL_TYPES = new Set(["직조라벨", "케어라벨", "인쇄라벨", "행택"]);
 
 export default function Portfolio() {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -20,7 +22,9 @@ export default function Portfolio() {
     activeCategory !== "all" ? { labelType: activeCategory } : undefined
   );
   
-  const portfolioItems = response?.data?.items || [];
+  const portfolioItems = (response?.data?.items || []).filter((item) =>
+    HANDLED_LABEL_TYPES.has(item.labelType),
+  );
 
   return (
     <div className="w-full">
@@ -67,6 +71,8 @@ export default function Portfolio() {
                       <img 
                         src={item.imageUrl} 
                         alt={item.title}
+                        loading="lazy"
+                        decoding="async"
                         className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700 ease-out"
                       />
                     ) : (

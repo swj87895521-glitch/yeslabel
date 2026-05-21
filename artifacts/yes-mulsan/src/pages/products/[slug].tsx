@@ -1,100 +1,211 @@
-import { useParams, Link } from "wouter";
-import { useGetProduct, getGetProductQueryKey } from "@workspace/api-client-react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Link, useParams } from "wouter";
 import { ArrowLeft, Check } from "lucide-react";
+import { getGetProductQueryKey, useGetProduct } from "@workspace/api-client-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { QuoteCTASection } from "@/components/layout/QuoteCTASection";
+import {
+  type CatalogProduct,
+  getCatalogProduct,
+  productCatalog,
+} from "@/data/product-catalog";
+
+type ApiProduct = {
+  id: string | number;
+  slug: string;
+  categoryName: string;
+  name: string;
+  mainImageUrl?: string | null;
+  shortDescription?: string | null;
+  description?: string | null;
+  materialOptions?: string[] | null;
+  productionOptions?: string[] | null;
+  minQuantityText?: string | null;
+};
+
+function normalizeApiProduct(product: ApiProduct): CatalogProduct {
+  const fallback = productCatalog.find(
+    (item) =>
+      item.slug === product.slug || item.categoryName === product.categoryName,
+  );
+
+  return {
+    id: String(product.id),
+    slug: product.slug,
+    categoryId: fallback?.categoryId ?? product.slug,
+    categoryName: product.categoryName,
+    englishName: fallback?.englishName ?? product.categoryName,
+    name: product.name,
+    description:
+      product.description || product.shortDescription || fallback?.description || "",
+    shortDescription:
+      product.shortDescription || product.description || fallback?.shortDescription || "",
+    imageUrl: product.mainImageUrl || fallback?.imageUrl,
+    tags: fallback?.tags ?? [],
+    options: product.productionOptions || product.materialOptions || fallback?.options || [],
+    mainUse: fallback?.mainUse ?? "브랜드 라벨 및 부자재 제작",
+    recommendedFor: fallback?.recommendedFor ?? "맞춤 제작이 필요한 브랜드",
+    featureSummary:
+      fallback?.featureSummary ?? "브랜드 방향에 맞춰 소재와 사양을 조정할 수 있습니다.",
+  };
+}
+
+function ProductImage({ product }: { product: CatalogProduct }) {
+  if (product.imageUrl) {
+    return (
+      <img
+        src={product.imageUrl}
+        alt={`${product.name} 샘플 이미지`}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-contain p-10"
+      />
+    );
+  }
+
+  return (
+    <div className="flex h-full w-full flex-col items-center justify-center bg-[#f6f1e8] px-6 text-center">
+      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#b4895f]">
+        Yes Label
+      </span>
+      <span className="mt-3 text-xl font-bold text-primary">
+        샘플 이미지 준비 중
+      </span>
+      <span className="mt-2 text-sm text-muted-foreground">
+        {product.englishName}
+      </span>
+    </div>
+  );
+}
 
 export default function ProductDetail() {
   const params = useParams();
   const slug = params.slug || "";
-  
-  const { data: resp, isLoading } = useGetProduct(slug, { 
-    query: { enabled: !!slug, queryKey: getGetProductQueryKey(slug) } 
+
+  const { data: resp, isLoading } = useGetProduct(slug, {
+    query: { enabled: !!slug, queryKey: getGetProductQueryKey(slug) },
   });
 
-  const product = resp?.data;
+  const fallbackProduct = getCatalogProduct(slug);
+  const product = resp?.data
+    ? normalizeApiProduct(resp.data as ApiProduct)
+    : fallbackProduct;
 
-  if (isLoading) {
-    return <div className="min-h-[50vh] flex items-center justify-center">Loading...</div>;
+  if (isLoading && !fallbackProduct) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        Loading...
+      </div>
+    );
   }
 
   if (!product) {
-    return <div className="min-h-[50vh] flex items-center justify-center">Product not found</div>;
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        Product not found
+      </div>
+    );
   }
 
   return (
     <div className="w-full">
-      <div className="container mx-auto px-4 md:px-8 py-12">
-        <Link href="/products" className="inline-flex items-center text-muted-foreground hover:text-primary mb-8 transition-colors">
-          <ArrowLeft className="w-4 h-4 mr-2" />
+      <div className="container mx-auto px-4 py-12 md:px-8">
+        <Link
+          href="/products"
+          className="mb-8 inline-flex items-center text-muted-foreground transition-colors hover:text-primary"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
           제품 목록으로 돌아가기
         </Link>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 mb-24">
+        <div className="mb-24 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="space-y-4">
-            <div className="aspect-[4/3] bg-muted overflow-hidden">
-              {product.mainImageUrl ? (
-                <img src={product.mainImageUrl} alt={product.name} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-muted-foreground">No Image</div>
-              )}
+            <div className="aspect-[4/3] overflow-hidden border border-[#e5ded1] bg-[#f6f1e8]">
+              <ProductImage product={product} />
             </div>
           </div>
 
           <div className="flex flex-col justify-center">
             <div className="mb-4">
-              <span className="text-sm font-medium text-secondary uppercase tracking-wider">
-                {product.categoryName}
+              <span className="text-sm font-medium uppercase tracking-[0.18em] text-[#b4895f]">
+                {product.englishName}
               </span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-serif font-bold text-primary mb-6">{product.name}</h1>
-            <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
-              {product.description || product.shortDescription}
+            <h1 className="mb-6 text-4xl font-serif font-bold text-primary md:text-5xl">
+              {product.name}
+            </h1>
+            <p className="mb-8 text-xl leading-relaxed text-muted-foreground">
+              {product.description}
             </p>
 
-            <div className="space-y-8 mb-10">
-              {product.materialOptions && product.materialOptions.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-bold text-primary mb-3">소재 옵션</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {product.materialOptions.map((opt: string, i: number) => (
-                      <Badge key={i} variant="outline" className="text-sm py-1.5 px-4 font-normal bg-muted/50 rounded-none border-border">
-                        {opt}
-                      </Badge>
-                    ))}
-                  </div>
+            <div className="mb-10 space-y-8">
+              <div>
+                <h2 className="mb-3 text-lg font-bold text-primary">
+                  추천 용도
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {product.tags.map((tag) => (
+                    <Badge
+                      key={tag}
+                      variant="outline"
+                      className="rounded-none border-[#d8cdb8] bg-[#fbfaf5] px-4 py-1.5 text-sm font-normal"
+                    >
+                      {tag}
+                    </Badge>
+                  ))}
                 </div>
-              )}
+              </div>
 
-              {product.productionOptions && product.productionOptions.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-bold text-primary mb-3">제작 방식</h3>
-                  <ul className="space-y-2">
-                    {product.productionOptions.map((opt: string, i: number) => (
-                      <li key={i} className="flex items-start">
-                        <Check className="w-5 h-5 text-secondary mr-2 shrink-0 mt-0.5" />
-                        <span className="text-muted-foreground">{opt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <div>
+                <h2 className="mb-3 text-lg font-bold text-primary">
+                  제작 옵션
+                </h2>
+                <ul className="space-y-2">
+                  {product.options.map((option) => (
+                    <li key={option} className="flex items-start">
+                      <Check className="mr-2 mt-0.5 h-5 w-5 shrink-0 text-secondary" />
+                      <span className="text-muted-foreground">{option}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-              {product.minQuantityText && (
+              <div className="grid gap-4 border-y border-border py-6 md:grid-cols-3">
                 <div>
-                  <h3 className="text-lg font-bold text-primary mb-2">최소 주문 수량 (MOQ)</h3>
-                  <p className="text-muted-foreground">{product.minQuantityText}</p>
+                  <h2 className="mb-2 text-sm font-bold text-primary">
+                    주 사용 위치
+                  </h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {product.mainUse}
+                  </p>
                 </div>
-              )}
+                <div>
+                  <h2 className="mb-2 text-sm font-bold text-primary">
+                    추천 고객
+                  </h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {product.recommendedFor}
+                  </p>
+                </div>
+                <div>
+                  <h2 className="mb-2 text-sm font-bold text-primary">특징</h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {product.featureSummary}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="pt-8 border-t border-border mt-auto">
-              <Link href="/custom-order">
-                <Button size="lg" className="w-full md:w-auto h-14 px-10 text-base rounded-none">
+            <div className="mt-auto border-t border-border pt-8">
+              <Button
+                asChild
+                size="lg"
+                className="h-14 w-full rounded-none px-10 text-base md:w-auto"
+              >
+                <Link href={`/custom-order?product=${product.slug}`}>
                   이 제품으로 견적 문의하기
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

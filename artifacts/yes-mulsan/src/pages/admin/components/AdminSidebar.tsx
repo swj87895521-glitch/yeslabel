@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { LayoutDashboard, MessageSquare, Package, Image as ImageIcon, HelpCircle, Settings, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import yesMulsanLogo from "@assets/yes-label-logo-optimized.png";
 
 const menuItems = [
   { name: "대시보드", href: "/admin", icon: <LayoutDashboard className="w-5 h-5" /> },
@@ -22,7 +23,11 @@ export function AdminSidebar() {
   return (
     <aside className="w-64 fixed inset-y-0 left-0 bg-primary text-primary-foreground flex flex-col z-50">
       <div className="h-16 flex items-center px-6 border-b border-primary-foreground/10 shrink-0">
-        <span className="font-serif text-xl font-bold tracking-tight text-white">YESMULSAN</span>
+        <img
+          src={yesMulsanLogo}
+          alt="예스라벨"
+          className="h-auto w-32 object-contain"
+        />
         <span className="ml-2 text-xs bg-secondary text-secondary-foreground px-2 py-0.5 rounded">Admin</span>
       </div>
 

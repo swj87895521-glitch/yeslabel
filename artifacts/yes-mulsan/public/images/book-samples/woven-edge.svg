@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 104">
+  <rect width="360" height="104" fill="none"/>
+  <rect x="28" y="22" width="304" height="60" fill="#f7f1e6" stroke="#d7c8b2" stroke-width="2"/>
+  <path d="M44 34h272M44 70h272" stroke="#d8cdb8" stroke-width="1"/>
+  <path d="M62 22v60M298 22v60" stroke="#142033" stroke-width="11"/>
+  <text x="180" y="59" text-anchor="middle" font-family="Georgia, serif" font-size="18" fill="#142033" letter-spacing="4">WOVEN SAMPLE</text>
+</svg>

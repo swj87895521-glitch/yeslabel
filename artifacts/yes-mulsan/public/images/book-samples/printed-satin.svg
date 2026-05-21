@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 126">
+  <defs>
+    <linearGradient id="satin" x1="0" x2="1">
+      <stop offset="0" stop-color="#fbfaf5"/>
+      <stop offset=".45" stop-color="#efe3cf"/>
+      <stop offset="1" stop-color="#fbfaf5"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="126" fill="none"/>
+  <rect x="35" y="32" width="320" height="62" fill="url(#satin)" stroke="#d4c7b6" stroke-width="2"/>
+  <text x="195" y="70" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#142033" letter-spacing="4">SATIN PRINT</text>
+</svg>

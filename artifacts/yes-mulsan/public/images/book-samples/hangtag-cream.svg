@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 330">
+  <rect width="230" height="330" fill="none"/>
+  <path d="M52 24h126l24 284H28L52 24z" fill="#f8f0e1" stroke="#cdbb9f" stroke-width="3"/>
+  <rect x="52" y="49" width="126" height="232" fill="none" stroke="#c6a26b" stroke-width="2"/>
+  <circle cx="115" cy="58" r="14" fill="none" stroke="#c6a26b" stroke-width="5"/>
+  <text x="115" y="155" text-anchor="middle" font-family="Georgia, serif" font-size="25" fill="#b4895f" letter-spacing="2">LABEL</text>
+  <text x="115" y="181" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" fill="#b4895f" letter-spacing="2">YES MOOLSAN</text>
+  <text x="115" y="260" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#b4895f" letter-spacing="3">PAPER STOCK</text>
+</svg>

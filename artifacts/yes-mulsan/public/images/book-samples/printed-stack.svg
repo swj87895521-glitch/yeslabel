@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 180">
+  <rect width="360" height="180" fill="none"/>
+  <g stroke="#d8cdb8" stroke-width="2">
+    <rect x="50" y="42" width="210" height="72" fill="#f2e7d7" transform="rotate(-7 155 78)"/>
+    <rect x="88" y="62" width="220" height="76" fill="#fbfaf5" transform="rotate(4 198 100)"/>
+    <rect x="68" y="76" width="220" height="76" fill="#efe0ca"/>
+  </g>
+  <text x="178" y="119" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#142033" letter-spacing="3">PRINTED</text>
+  <path d="M118 132h120" stroke="#b4895f" stroke-width="2"/>
+</svg>

@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import yesMulsanLogo from "@assets/yes-label-logo-optimized.png";
 
 export function Footer() {
   return (
@@ -6,8 +7,12 @@ export function Footer() {
       <div className="container mx-auto px-4 md:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           <div className="col-span-1 md:col-span-2">
-            <Link href="/" className="inline-block mb-6">
-              <span className="font-serif text-3xl font-bold tracking-tight text-white">YESMULSAN</span>
+            <Link href="/" className="mb-6 inline-block bg-[#fbfaf5] px-4 py-3">
+              <img
+                src={yesMulsanLogo}
+                alt="예스라벨"
+                className="h-auto w-56 object-contain"
+              />
             </Link>
             <p className="text-primary-foreground/80 text-sm leading-relaxed max-w-sm mb-8">
               프리미엄 의류 부자재 전문 기업 예스물산은 최고의 품질과 정교한 디테일로 고객의 브랜드 가치를 완성합니다.

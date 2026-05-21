@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import yesMulsanLogo from "@assets/yes-label-logo-optimized.png";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -31,7 +32,11 @@ export default function Login() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-muted/30">
       <div className="mb-8 text-center">
-        <h1 className="font-serif text-3xl font-bold text-primary mb-2">YESMULSAN</h1>
+        <img
+          src={yesMulsanLogo}
+          alt="예스라벨"
+          className="mx-auto mb-4 h-auto w-72 object-contain"
+        />
         <p className="text-muted-foreground">관리자 시스템</p>
       </div>
 

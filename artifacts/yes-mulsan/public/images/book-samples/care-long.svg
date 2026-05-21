@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112">
+  <rect width="520" height="112" fill="none"/>
+  <rect x="24" y="24" width="472" height="64" fill="#fbfaf5" stroke="#d7c8b2" stroke-width="2"/>
+  <path d="M174 34v44" stroke="#142033" stroke-width="2"/>
+  <text x="92" y="56" text-anchor="middle" font-family="Georgia, serif" font-size="18" font-weight="700" fill="#142033">YES</text>
+  <text x="92" y="74" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#142033" letter-spacing="2">MOOLSAN</text>
+  <g fill="none" stroke="#142033" stroke-width="2" transform="translate(214 41)">
+    <rect width="28" height="28"/>
+    <path d="M6 4l4 20M22 4l-4 20"/>
+    <path d="M52 0l24 28M76 0L52 28"/>
+    <circle cx="120" cy="14" r="14"/>
+    <path d="M111 14h18M120 5v18"/>
+    <path d="M160 3h38l-7 25h-24z"/>
+  </g>
+  <text x="432" y="76" font-family="Arial, sans-serif" font-size="10" fill="#142033">MADE IN KOREA</text>
+</svg>
