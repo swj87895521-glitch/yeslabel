@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { getCatalogProduct, productCatalog } from "@/data/product-catalog";
+import { companyInfo } from "@/data/company-info";
 
 type SeoEntry = {
   title: string;
@@ -10,7 +11,7 @@ type SeoEntry = {
   noindex?: boolean;
 };
 
-const siteName = "예스라벨";
+const siteName = companyInfo.brandName;
 const defaultDescription =
   "예스라벨은 직조라벨, 케어라벨, 인쇄라벨, 사이즈라벨, 행택, 테이프, 와펜/패치를 제작하는 의류 라벨 B2B 제작 전문 브랜드입니다.";
 const defaultKeywords =
@@ -110,6 +111,19 @@ function upsertLink(rel: string, href: string) {
   }
 
   element.href = href;
+}
+
+function upsertJsonLd(id: string, data: Record<string, unknown>) {
+  let element = document.head.querySelector<HTMLScriptElement>(`script#${id}`);
+
+  if (!element) {
+    element = document.createElement("script");
+    element.id = id;
+    element.type = "application/ld+json";
+    document.head.appendChild(element);
+  }
+
+  element.textContent = JSON.stringify(data);
 }
 
 function getSeoEntry(pathname: string): SeoEntry {
@@ -226,6 +240,25 @@ export function Seo() {
     });
 
     upsertLink("canonical", canonicalUrl);
+    upsertJsonLd("yeslabel-organization", {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      name: companyInfo.brandName,
+      legalName: companyInfo.companyName,
+      founder: companyInfo.representativeName,
+      telephone: companyInfo.phone,
+      email: companyInfo.email,
+      url: `${siteUrl}${basePath}/`,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "가산디지털2로 67 1402호",
+        addressLocality: "구로구",
+        addressRegion: "서울특별시",
+        addressCountry: "KR",
+      },
+      areaServed: "KR",
+      description: defaultDescription,
+    });
   }, [location]);
 
   return null;

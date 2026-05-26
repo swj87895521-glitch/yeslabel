@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useCreateInquiry } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -31,8 +31,95 @@ const PRODUCT_TYPES = [
   { id: "other", name: "기타" },
 ];
 
+type SelfDesignDraft = {
+  labelType: "woven-label";
+  templateId: string;
+  size: {
+    widthMm: number;
+    heightMm: number;
+  };
+  textLayers: {
+    id: string;
+    value: string;
+    fontFamily: string;
+    fontSize: number;
+    fontWeight: "regular" | "medium" | "bold";
+    color: string;
+    x: number;
+    y: number;
+    align: "left" | "center" | "right";
+  }[];
+  style: {
+    fabricColor: string;
+    threadColor: string;
+    edgeColor: string;
+    borderColor?: string;
+  };
+  productionOptions: {
+    foldType: string;
+    quantity: string;
+  };
+  previewImageUrl?: string;
+};
+
+const selfDesignDraftKey = "yeslabel.selfDesignDraft.v1";
+
+const templateNameMap: Record<string, string> = {
+  "basic-brand": "기본 브랜드형",
+  "brand-subcopy": "브랜드 + 서브문구형",
+  "classic-border": "테두리 클래식형",
+  "icon-brand": "아이콘 + 브랜드형",
+  "size-included": "사이즈 포함형",
+};
+
+const colorNameMap: Record<string, string> = {
+  "#10233b": "네이비",
+  "#171717": "블랙",
+  "#efe6d4": "아이보리",
+  "#f2eadc": "아이보리",
+  "#7a5635": "브라운",
+  "#b98a43": "골드",
+  "#747474": "그레이",
+  "#ffffff": "화이트",
+  "#fbfaf5": "화이트",
+  "#d8c5a8": "베이지",
+  "#b8b4aa": "그레이",
+};
+
+function getColorName(color: string) {
+  return colorNameMap[color.toLowerCase()] ?? color;
+}
+
+function formatSelfDesignDraft(draft: SelfDesignDraft) {
+  const textSummary = draft.textLayers
+    .map((layer) => `${layer.id}: ${layer.value}`)
+    .join(" / ");
+
+  return [
+    "[셀프 디자인 시안]",
+    "라벨 종류: 직조라벨",
+    `템플릿: ${templateNameMap[draft.templateId] ?? draft.templateId}`,
+    `크기: ${draft.size.widthMm}mm x ${draft.size.heightMm}mm`,
+    `문구: ${textSummary}`,
+    `실 색상: ${getColorName(draft.style.threadColor)}`,
+    `원단 색상: ${getColorName(draft.style.fabricColor)}`,
+    `접지 방식: ${draft.productionOptions.foldType}`,
+    `예상 수량: ${draft.productionOptions.quantity}`,
+  ].join("\n");
+}
+
+function mapFoldTypeToOrderValue(foldType: string) {
+  if (foldType === "접지 없음") return "none";
+  if (foldType === "센터접기") return "center";
+  if (foldType === "루프접기") return "loop";
+  if (foldType === "양끝접기") return "straight";
+  if (foldType === "맨하탄접기") return "mitre";
+  return "need_consulting";
+}
+
 export default function CustomOrder() {
   const [step, setStep] = useState(1);
+  const [selfDesignSummary, setSelfDesignSummary] = useState("");
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const createInquiry = useCreateInquiry();
@@ -56,6 +143,45 @@ export default function CustomOrder() {
     message: "",
     privacyAgreed: false,
   });
+
+  useEffect(() => {
+    const shouldLoadSelfDesignDraft = window.location.search.includes(
+      "source=self-design",
+    );
+
+    if (!shouldLoadSelfDesignDraft) {
+      return;
+    }
+
+    const savedDraft = window.localStorage.getItem(selfDesignDraftKey);
+
+    if (!savedDraft) {
+      return;
+    }
+
+    try {
+      const draft = JSON.parse(savedDraft) as SelfDesignDraft;
+      const draftSummary = formatSelfDesignDraft(draft);
+
+      setSelfDesignSummary(draftSummary);
+      setFormData((current) => ({
+        ...current,
+        labelTypes: ["woven-label"],
+        sizeText: `${draft.size.widthMm}mm x ${draft.size.heightMm}mm`,
+        quantityText: draft.productionOptions.quantity,
+        material: "need_consulting",
+        colorCount: "need_consulting",
+        foldingMethod: mapFoldTypeToOrderValue(draft.productionOptions.foldType),
+        designFileStatus: "need_consulting",
+        message: current.message
+          ? `${current.message}\n\n${draftSummary}`
+          : draftSummary,
+      }));
+      setStep(3);
+    } catch {
+      window.localStorage.removeItem(selfDesignDraftKey);
+    }
+  }, []);
 
   const toggleArrayItem = (field: "labelTypes" | "productTypes", id: string) => {
     setFormData((prev) => {
@@ -143,6 +269,20 @@ export default function CustomOrder() {
               />
             </div>
           </div>
+
+          {selfDesignSummary && (
+            <div className="mb-8 border border-[#d8cdb8] bg-[#fbfaf5] p-5 shadow-sm">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">
+                Self Design Draft
+              </p>
+              <h2 className="mt-2 text-xl font-bold text-primary">
+                셀프 디자인 시안이 연결되었습니다.
+              </h2>
+              <pre className="mt-4 whitespace-pre-wrap break-words border border-[#d8cdb8] bg-[#f6f1e8] p-4 text-sm leading-relaxed text-primary">
+                {selfDesignSummary}
+              </pre>
+            </div>
+          )}
 
           <div className="bg-card border border-border shadow-sm p-6 md:p-12 mb-8">
             {/* Step 1: Label Types */}

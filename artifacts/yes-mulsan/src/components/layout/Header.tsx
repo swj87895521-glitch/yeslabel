@@ -12,23 +12,23 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#d8cdb8] bg-[#f7f3ea]/95 backdrop-blur lg:hidden">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4">
+      <div className="container mx-auto flex h-14 items-center justify-between gap-3 px-3 sm:h-16 sm:px-4">
         <Link
           href="/"
-          className="flex items-center"
+          className="flex min-w-0 items-center"
           onClick={() => setMobileMenuOpen(false)}
           aria-label="예스라벨 홈"
         >
           <img
             src={yesMulsanLogo}
             alt="예스라벨"
-            className="h-auto w-40 object-contain"
+            className="h-auto w-[clamp(7.5rem,45vw,10rem)] object-contain"
           />
         </Link>
 
         <button
           type="button"
-          className="flex h-11 w-11 items-center justify-center text-primary"
+          className="flex h-11 w-11 shrink-0 items-center justify-center text-primary"
           onClick={() => setMobileMenuOpen((open) => !open)}
           aria-label={mobileMenuOpen ? "메뉴 닫기" : "메뉴 열기"}
           aria-expanded={mobileMenuOpen}
@@ -39,7 +39,7 @@ export function Header() {
 
       {mobileMenuOpen && (
         <div className="border-t border-[#d8cdb8] bg-background">
-          <div className="container mx-auto flex flex-col gap-5 px-4 py-5">
+          <div className="container mx-auto flex flex-col gap-5 px-3 py-5 sm:px-4">
             <nav className="grid gap-1">
               {mainNavLinks.map((link) => (
                 <Link
@@ -64,7 +64,7 @@ export function Header() {
                   key={link.name}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+                  className="flex min-h-11 items-center border border-border bg-muted/40 px-3 py-2 text-xs leading-snug text-muted-foreground"
                 >
                   {link.name}
                 </Link>

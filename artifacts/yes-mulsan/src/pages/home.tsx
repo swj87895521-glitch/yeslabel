@@ -2,11 +2,7 @@ import { Link } from "wouter";
 import {
   ArrowRight,
   CalendarDays,
-  CheckCircle2,
   MessageSquareText,
-  Package,
-  Tag,
-  Trello,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { QuoteCTASection } from "@/components/layout/QuoteCTASection";
@@ -34,52 +30,47 @@ const sideCards = [
   },
 ];
 
-const productCategories = [
-  { name: "직조라벨", icon: <Trello className="h-8 w-8" /> },
-  { name: "케어라벨", icon: <CheckCircle2 className="h-8 w-8" /> },
-  { name: "인쇄라벨", icon: <Package className="h-8 w-8" /> },
-  { name: "사이즈라벨", icon: <CheckCircle2 className="h-8 w-8" /> },
-  { name: "행택", icon: <Tag className="h-8 w-8" /> },
-  { name: "테이프", icon: <Package className="h-8 w-8" /> },
-  { name: "와펜/패치", icon: <Tag className="h-8 w-8" /> },
-];
-
-const selfDesignImage = `${import.meta.env.BASE_URL}images/self-design-card-bg.jpg`;
+const selfDesignImage = `${import.meta.env.BASE_URL}images/self-design-editor-bg.png`;
 
 function HomeHeroLayout() {
   return (
-    <section className="bg-[#eee8dc] px-4 py-6 md:px-8 md:py-8 xl:px-10">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2.2fr)_minmax(280px,0.9fr)]">
+    <section className="bg-[#eee8dc] px-3 py-4 sm:px-4 sm:py-6 md:px-8 md:py-8 xl:px-10">
+      <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,2.2fr)_minmax(280px,0.9fr)]">
         <Link
           href="/self-design"
-          className="group relative min-h-[520px] overflow-hidden border border-[#d8cdb8] bg-[#fbfaf5] shadow-sm transition-all duration-300 hover:border-[#d6a21c] hover:shadow-[0_18px_50px_rgba(80,57,12,0.14)]"
+          className="group relative min-w-0 overflow-hidden border border-[#d8cdb8] bg-primary shadow-sm transition-all duration-300 hover:border-[#d6a21c] hover:shadow-[0_18px_50px_rgba(80,57,12,0.14)] sm:min-h-[520px]"
+          style={{
+            backgroundImage: `linear-gradient(135deg, rgba(15, 29, 53, 0.68), rgba(15, 29, 53, 0.24)), url(${selfDesignImage})`,
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+            backgroundSize: "contain",
+          }}
         >
-          <article className="grid h-full min-h-[520px] gap-8 p-7 md:p-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center">
-            <div className="relative z-10 flex h-full flex-col justify-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b4895f]">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0f1d35]/42 via-[#0f1d35]/10 to-[#f6f1e8]/0" />
+          <article className="flex h-full min-w-0 p-5 sm:min-h-[520px] sm:p-7 md:p-10">
+            <div className="relative z-10 flex h-full min-w-0 max-w-xl flex-col justify-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d6a21c]">
                 SELF DESIGN
               </p>
-              <h1 className="mt-4 text-4xl font-serif font-bold leading-tight text-primary md:text-5xl">
-                의류 라벨 제작 전문
-                <br />
-                예스라벨
+              <h1 className="mt-4 text-3xl font-serif font-bold leading-snug text-[#fbfaf5] sm:text-4xl md:text-5xl md:leading-tight">
+                셀프 디자인
               </h1>
-              <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground md:text-lg">
+              <p className="mt-4 max-w-md text-base leading-7 text-[#fbfaf5]/82 md:mt-5 md:text-lg md:leading-relaxed">
                 원하는 문구를 입력하고 크기와 배치를 조정해 라벨 시안을 직접 만들어보세요.
               </p>
-              <span className="mt-9 inline-flex w-fit items-center border border-primary bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors group-hover:border-[#d6a21c] group-hover:bg-[#d6a21c] group-hover:text-[#0f1d35]">
+              <span className="mt-7 inline-flex min-h-12 w-full items-center justify-center border border-[#fbfaf5]/30 bg-[#fbfaf5] px-4 py-3 text-center text-sm font-semibold leading-snug text-primary transition-colors group-hover:border-[#d6a21c] group-hover:bg-[#d6a21c] group-hover:text-[#0f1d35] sm:mt-9 sm:w-fit sm:px-5">
                 셀프 디자인 시작하기
-                <ArrowRight className="ml-2 h-4 w-4" />
+                <ArrowRight className="ml-2 h-4 w-4 shrink-0" />
               </span>
             </div>
 
-            <div className="relative min-h-[260px] overflow-hidden border border-[#e5ded1] bg-[#f6f1e8] p-3 shadow-sm md:min-h-[360px]">
+            <div className="hidden">
               <img
                 src={selfDesignImage}
                 alt="셀프 디자인 라벨 시안 예시"
                 loading="eager"
                 decoding="async"
-                className="h-full min-h-[240px] w-full object-cover md:min-h-[336px]"
+                className="h-full min-h-[184px] w-full object-cover sm:min-h-[240px] md:min-h-[336px]"
                 draggable={false}
               />
               <div className="absolute inset-3 bg-gradient-to-t from-[#0f1d35]/24 via-transparent to-[#fbfaf5]/10" />
@@ -87,7 +78,7 @@ function HomeHeroLayout() {
           </article>
         </Link>
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1">
+        <div className="grid min-w-0 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-1">
           {sideCards.map((card) => {
             const Icon = card.icon;
             const hasImage = Boolean(card.image);
@@ -95,7 +86,7 @@ function HomeHeroLayout() {
               <Link key={card.title} href={card.href}>
                 <article
                   className={cn(
-                    "relative flex min-h-[247px] flex-col justify-between overflow-hidden border border-[#d8cdb8] p-7 shadow-sm transition-colors",
+                    "relative flex min-h-[220px] min-w-0 flex-col justify-between overflow-hidden border border-[#d8cdb8] p-5 shadow-sm transition-colors sm:min-h-[247px] sm:p-7",
                     hasImage
                       ? "bg-primary hover:border-[#d6a21c]"
                       : "bg-[#fbfaf5] hover:border-secondary/60",
@@ -114,7 +105,7 @@ function HomeHeroLayout() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0f1d35]/65 via-transparent to-[#f6f1e8]/10" />
                   )}
                   <div className="relative z-10">
-                    <div className="mb-4 flex items-center justify-between">
+                    <div className="mb-4 flex items-center justify-between gap-3">
                       <p
                         className={cn(
                           "text-xs font-semibold uppercase",
@@ -125,14 +116,14 @@ function HomeHeroLayout() {
                       </p>
                       <Icon
                         className={cn(
-                          "h-5 w-5",
+                          "h-5 w-5 shrink-0",
                           hasImage ? "text-[#f6f1e8]" : "text-primary",
                         )}
                       />
                     </div>
                     <h2
                       className={cn(
-                        "text-3xl font-serif font-bold",
+                        "text-2xl font-serif font-bold leading-tight sm:text-3xl",
                         hasImage ? "text-[#fbfaf5]" : "text-primary",
                       )}
                     >
@@ -140,7 +131,7 @@ function HomeHeroLayout() {
                     </h2>
                     <p
                       className={cn(
-                        "mt-4 text-sm leading-relaxed",
+                        "mt-4 text-sm leading-6",
                         hasImage
                           ? "text-[#fbfaf5]/82"
                           : "text-muted-foreground",
@@ -151,12 +142,12 @@ function HomeHeroLayout() {
                   </div>
                   <div
                     className={cn(
-                      "relative z-10 mt-8 flex items-center text-sm font-medium",
+                      "relative z-10 mt-7 flex min-h-11 items-center text-sm font-medium sm:mt-8",
                       hasImage ? "text-[#fbfaf5]" : "text-primary",
                     )}
                   >
                     {card.button}
-                    <ArrowRight className="ml-2 h-4 w-4" />
+                    <ArrowRight className="ml-2 h-4 w-4 shrink-0" />
                   </div>
                 </article>
               </Link>
@@ -174,32 +165,6 @@ export default function Home() {
       <HomeHeroLayout />
       <LabelBoardInteractive />
       <BlankFlipbookSection />
-
-      <section className="bg-background px-4 py-20 md:px-8 xl:px-10">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="mb-4 text-3xl font-serif font-bold text-primary md:text-4xl">
-            제품 카테고리
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            다양한 소재와 기법으로 제작하는 프리미엄 라벨을 만나보세요.
-          </p>
-        </div>
-
-        <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 xl:grid-cols-7">
-          {productCategories.map((category) => (
-            <Link key={category.name} href="/products">
-              <div className="group flex h-full cursor-pointer flex-col items-center border border-border bg-card p-6 text-center transition-all duration-300 hover:border-secondary/50 hover:shadow-lg md:p-8">
-                <div className="mb-4 rounded-full bg-muted p-4 text-primary transition-colors group-hover:bg-secondary group-hover:text-secondary-foreground">
-                  {category.icon}
-                </div>
-                <h3 className="text-base font-semibold text-foreground md:text-lg">
-                  {category.name}
-                </h3>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
 
       <QuoteCTASection />
     </div>

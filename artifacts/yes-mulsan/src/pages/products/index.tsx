@@ -119,59 +119,6 @@ export default function Products() {
           ))}
         </div>
 
-        <section className="mb-16">
-          <div className="mb-7 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b4895f]">
-                Product Guide
-              </p>
-              <h2 className="mt-2 text-3xl font-bold text-primary">
-                라벨 종류별 비교
-              </h2>
-            </div>
-            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-              제작 목적에 따라 어울리는 라벨과 부자재가 다릅니다. 사용
-              위치와 추천 고객을 기준으로 먼저 비교해보세요.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-7">
-            {productCatalog.map((product) => (
-              <article
-                key={product.id}
-                className="border border-[#e5ded1] bg-[#fbfaf5] p-5 transition-colors hover:border-[#d6a21c]"
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#b4895f]">
-                  {product.englishName}
-                </p>
-                <h3 className="mt-2 text-xl font-bold text-primary">
-                  {product.name}
-                </h3>
-                <dl className="mt-5 space-y-4 text-sm">
-                  <div>
-                    <dt className="font-semibold text-primary">주 사용 위치</dt>
-                    <dd className="mt-1 leading-relaxed text-muted-foreground">
-                      {product.mainUse}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-primary">추천 고객</dt>
-                    <dd className="mt-1 leading-relaxed text-muted-foreground">
-                      {product.recommendedFor}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-primary">특징</dt>
-                    <dd className="mt-1 leading-relaxed text-muted-foreground">
-                      {product.featureSummary}
-                    </dd>
-                  </div>
-                </dl>
-              </article>
-            ))}
-          </div>
-        </section>
-
         <section>
           <div className="mb-8">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b4895f]">

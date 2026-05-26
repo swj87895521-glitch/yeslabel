@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
+import { companyInfo } from "@/data/company-info";
 
 const formSchema = z.object({
   inquiryType: z.enum(["quote", "samplebook", "consulting", "general"]),
@@ -86,7 +87,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="font-bold text-primary text-sm mb-1">고객센터</h4>
-                    <p className="text-muted-foreground">02-1234-5678</p>
+                    <p className="text-muted-foreground">{companyInfo.phone}</p>
                   </div>
                 </div>
                 
@@ -96,7 +97,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="font-bold text-primary text-sm mb-1">이메일</h4>
-                    <p className="text-muted-foreground">contact@yesmulsan.com</p>
+                    <p className="text-muted-foreground">{companyInfo.email}</p>
                   </div>
                 </div>
 
@@ -106,9 +107,9 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="font-bold text-primary text-sm mb-1">운영시간</h4>
-                    <p className="text-muted-foreground">평일 09:00 - 18:00</p>
-                    <p className="text-muted-foreground">점심 12:00 - 13:00</p>
-                    <p className="text-muted-foreground text-sm mt-1">* 주말 및 공휴일 휴무</p>
+                    <p className="text-muted-foreground">{companyInfo.operatingHours.weekday}</p>
+                    <p className="text-muted-foreground">{companyInfo.operatingHours.lunch}</p>
+                    <p className="text-muted-foreground text-sm mt-1">* {companyInfo.operatingHours.holiday}</p>
                   </div>
                 </div>
 
@@ -118,7 +119,11 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="font-bold text-primary text-sm mb-1">오시는 길</h4>
-                    <p className="text-muted-foreground">서울특별시 중구 동호로 123<br />예스빌딩 1층</p>
+                    <p className="text-muted-foreground">
+                      {companyInfo.addressLine1}
+                      <br />
+                      {companyInfo.addressLine2}
+                    </p>
                   </div>
                 </div>
               </div>

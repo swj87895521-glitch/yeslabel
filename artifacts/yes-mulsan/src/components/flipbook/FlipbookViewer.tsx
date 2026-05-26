@@ -119,9 +119,9 @@ export function FlipbookViewer({ spreads = defaultBlankSpreads }: FlipbookViewer
   };
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-6xl min-w-0">
       <div
-        className="blank-flipbook-stage relative mx-auto max-w-5xl touch-pan-y select-none outline-none"
+        className="blank-flipbook-stage relative mx-auto max-w-5xl min-w-0 touch-pan-y select-none outline-none"
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => {
@@ -141,8 +141,8 @@ export function FlipbookViewer({ spreads = defaultBlankSpreads }: FlipbookViewer
         <div className="pointer-events-none absolute -left-3 top-8 hidden h-[calc(100%-4rem)] w-7 border border-[#d8cdb8] bg-[#f4eadb] shadow-md md:block" />
         <div className="pointer-events-none absolute -left-6 top-12 hidden h-[calc(100%-6rem)] w-7 border border-[#d8cdb8] bg-[#efe2cd] shadow-md md:block" />
 
-        <div className="relative overflow-hidden border border-[#cdbb9f] bg-[#bba586] p-2 shadow-[0_28px_74px_rgba(20,32,51,0.20)]">
-          <div className="relative grid min-h-[340px] overflow-hidden border border-[#ddd1be] bg-[#fffefb] md:grid-cols-2 md:min-h-[540px]">
+        <div className="relative overflow-hidden border border-[#cdbb9f] bg-[#bba586] p-1.5 shadow-[0_28px_74px_rgba(20,32,51,0.20)] sm:p-2">
+          <div className="relative grid min-h-[300px] overflow-hidden border border-[#ddd1be] bg-[#fffefb] sm:min-h-[340px] md:grid-cols-2 md:min-h-[540px]">
             <FlipbookPage side="left" contentLayer={currentSpread.leftPageContentLayer} />
             <FlipbookPage side="right" contentLayer={currentSpread.rightPageContentLayer} />
 

@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { MessageCircle, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import yesMulsanLogo from "@assets/yes-label-logo-optimized.png";
+import { companyInfo } from "@/data/company-info";
 import { mainNavLinks, supportNavLinks } from "@/components/layout/siteNavigation";
 
 export function Sidebar() {
@@ -60,11 +61,11 @@ export function Sidebar() {
             <p className="text-[11px] font-semibold uppercase text-secondary">
               CS center
             </p>
-            <p className="mt-2 text-lg font-semibold text-primary">02-1234-5678</p>
+            <p className="mt-2 text-lg font-semibold text-primary">{companyInfo.phone}</p>
             <div className="mt-3 space-y-1 text-[11px] leading-relaxed text-muted-foreground">
-              <p>평일 오전 10:00 ~ 오후 5:30</p>
-              <p>점심 오후 12:00 ~ 오후 1:00</p>
-              <p>토/일/공휴일 휴무</p>
+              <p>{companyInfo.operatingHours.weekday}</p>
+              <p>{companyInfo.operatingHours.lunch}</p>
+              <p>{companyInfo.operatingHours.holiday}</p>
             </div>
           </div>
 

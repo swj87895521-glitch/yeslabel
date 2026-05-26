@@ -21,11 +21,11 @@ export function FlipControls({
       <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">
         {currentIndex + 1} / {total}
       </p>
-      <div className="flex items-center gap-3">
+      <div className="flex w-full items-center gap-3 sm:w-auto">
         <Button
           type="button"
           variant="outline"
-          className="h-11 min-w-24 rounded-none border-[#cdbb9f] bg-[#fbfaf5] px-4"
+          className="h-12 min-w-0 flex-1 rounded-none border-[#cdbb9f] bg-[#fbfaf5] px-4 sm:h-11 sm:min-w-24 sm:flex-none"
           onClick={onPrev}
           disabled={currentIndex === 0 || isFlipping}
           aria-label="이전 플립북 페이지"
@@ -35,7 +35,7 @@ export function FlipControls({
         </Button>
         <Button
           type="button"
-          className="h-11 min-w-24 rounded-none bg-primary px-4 text-primary-foreground hover:bg-[#b4895f]"
+          className="h-12 min-w-0 flex-1 rounded-none bg-primary px-4 text-primary-foreground hover:bg-[#b4895f] sm:h-11 sm:min-w-24 sm:flex-none"
           onClick={onNext}
           disabled={currentIndex === total - 1 || isFlipping}
           aria-label="다음 플립북 페이지"

@@ -1,89 +1,112 @@
 import { QuoteCTASection } from "@/components/layout/QuoteCTASection";
+import { companyInfo } from "@/data/company-info";
+
+const strengths = [
+  {
+    title: "정교한 제작",
+    desc: "라벨의 소재, 직조 밀도, 컬러 표현까지 브랜드 톤에 맞춰 세밀하게 제작합니다.",
+  },
+  {
+    title: "안정적인 상담",
+    desc: "처음 라벨을 제작하는 고객도 이해하기 쉽도록 사이즈, 소재, 접지 방식까지 함께 안내합니다.",
+  },
+  {
+    title: "맞춤형 제안",
+    desc: "의류 브랜드, 유니폼, 굿즈, 패키지 등 사용 목적에 맞는 라벨 구성을 제안합니다.",
+  },
+];
 
 export default function About() {
   return (
     <div className="w-full">
-      {/* Hero */}
-      <div className="relative py-24 md:py-32 bg-primary overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1558024920-b41e1887dc32?q=80&w=2574&auto=format&fit=crop')] bg-cover bg-center"></div>
-        <div className="container mx-auto px-4 md:px-8 relative z-10 text-center">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-white mb-6">
-            브랜드의 시작과 끝을<br />완성하는 디테일
+      <div className="relative overflow-hidden bg-primary py-24 md:py-32">
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1558024920-b41e1887dc32?q=80&w=2574&auto=format&fit=crop')] bg-cover bg-center opacity-10" />
+        <div className="container relative z-10 mx-auto px-4 text-center md:px-8">
+          <h1 className="mb-6 text-4xl font-serif font-bold text-white md:text-5xl lg:text-6xl">
+            브랜드의 디테일을
+            <br />
+            완성하는 라벨 제작
           </h1>
-          <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto font-light">
-            최고의 품질과 정교한 기술력으로 프리미엄 의류 부자재를 만듭니다.
+          <p className="mx-auto max-w-2xl text-lg font-light text-white/80 md:text-xl">
+            예스라벨은 의류 라벨과 부자재 제작을 통해 브랜드의 첫인상을 정교하게 완성합니다.
           </p>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 md:px-8 py-20 md:py-32">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-24 items-center mb-32">
+      <div className="container mx-auto px-4 py-20 md:px-8 md:py-32">
+        <div className="mb-32 grid grid-cols-1 items-center gap-16 md:grid-cols-2 md:gap-24">
           <div>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-6">
-              우리는 작은 디테일이<br />
-              <span className="text-secondary">큰 차이</span>를 만든다고 믿습니다.
+            <h2 className="mb-6 text-3xl font-serif font-bold text-primary md:text-4xl">
+              작은 라벨 하나에도
+              <br />
+              <span className="text-secondary">브랜드의 기준</span>을 담습니다.
             </h2>
-            <p className="text-muted-foreground text-lg leading-relaxed mb-6">
-              예스물산은 20년 이상의 축적된 노하우와 기술력을 바탕으로 국내외 수많은 브랜드의 라벨과 부자재를 제작해왔습니다. 
+            <p className="mb-6 text-lg leading-relaxed text-muted-foreground">
+              예스라벨은 직조라벨, 케어라벨, 인쇄라벨, 사이즈라벨, 행택, 테이프,
+              와펜/패치까지 의류 브랜드에 필요한 다양한 부자재를 상담하고 제작합니다.
             </p>
-            <p className="text-muted-foreground text-lg leading-relaxed">
-              최첨단 직조 설비와 전문 인력을 갖추고 기획부터 생산, 납품까지 원스톱 솔루션을 제공하며 파트너사의 브랜드 가치를 극대화하는데 기여하고 있습니다.
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              상담부터 시안 확인, 제작 사양 정리까지 고객이 이해하기 쉬운 방식으로 안내하며,
+              브랜드에 맞는 소재와 제작 방식을 함께 찾아드립니다.
             </p>
           </div>
-          <div className="aspect-square md:aspect-[4/3] bg-muted relative">
-            <img 
-              src="https://images.unsplash.com/photo-1612423284934-2850a4ea6b0f?q=80&w=2670&auto=format&fit=crop" 
-              alt="Sewing machine detail" 
-              className="w-full h-full object-cover"
+          <div className="relative aspect-square bg-muted md:aspect-[4/3]">
+            <img
+              src="https://images.unsplash.com/photo-1612423284934-2850a4ea6b0f?q=80&w=2670&auto=format&fit=crop"
+              alt="라벨 제작 공정 이미지"
+              className="h-full w-full object-cover"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-32">
-          {[
-            {
-              title: "최고의 품질",
-              desc: "엄격한 품질 관리 시스템을 통해 불량률 제로에 도전하며, 최고급 원사와 소재만을 사용하여 브랜드의 품격을 높입니다."
-            },
-            {
-              title: "정확한 납기",
-              desc: "효율적인 생산 시스템과 체계적인 공정 관리로 고객과의 약속인 납기일을 철저히 준수합니다."
-            },
-            {
-              title: "맞춤 컨설팅",
-              desc: "브랜드의 컨셉과 디자인에 가장 적합한 라벨 소재와 제작 방식을 제안하는 전문 컨설팅을 제공합니다."
-            }
-          ].map((item, idx) => (
-            <div key={idx} className="p-8 border border-border bg-card">
-              <div className="text-3xl font-serif font-bold text-secondary mb-4">0{idx + 1}</div>
-              <h3 className="text-xl font-bold text-primary mb-4">{item.title}</h3>
-              <p className="text-muted-foreground leading-relaxed">{item.desc}</p>
+        <div className="mb-32 grid grid-cols-1 gap-8 md:grid-cols-3">
+          {strengths.map((item, idx) => (
+            <div key={item.title} className="border border-border bg-card p-8">
+              <div className="mb-4 text-3xl font-serif font-bold text-secondary">
+                0{idx + 1}
+              </div>
+              <h3 className="mb-4 text-xl font-bold text-primary">{item.title}</h3>
+              <p className="leading-relaxed text-muted-foreground">{item.desc}</p>
             </div>
           ))}
         </div>
 
-        <div className="bg-muted/30 p-8 md:p-16 border border-border">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-serif font-bold text-primary mb-4">회사 정보</h2>
-            <div className="w-12 h-1 bg-secondary mx-auto"></div>
+        <div className="border border-border bg-muted/30 p-8 md:p-16">
+          <div className="mb-12 text-center">
+            <h2 className="mb-4 text-3xl font-serif font-bold text-primary">
+              회사 정보
+            </h2>
+            <div className="mx-auto h-1 w-12 bg-secondary" />
           </div>
-          <div className="max-w-2xl mx-auto">
+          <div className="mx-auto max-w-2xl">
             <dl className="space-y-6">
               <div className="flex border-b border-border pb-6">
-                <dt className="w-32 font-bold text-primary shrink-0">상호명</dt>
-                <dd className="text-muted-foreground">예스물산</dd>
+                <dt className="w-32 shrink-0 font-bold text-primary">상호명</dt>
+                <dd className="text-muted-foreground">{companyInfo.companyName}</dd>
               </div>
               <div className="flex border-b border-border pb-6">
-                <dt className="w-32 font-bold text-primary shrink-0">대표이사</dt>
-                <dd className="text-muted-foreground">김대표</dd>
+                <dt className="w-32 shrink-0 font-bold text-primary">대표자</dt>
+                <dd className="text-muted-foreground">
+                  {companyInfo.representativeName}
+                </dd>
               </div>
               <div className="flex border-b border-border pb-6">
-                <dt className="w-32 font-bold text-primary shrink-0">사업분야</dt>
-                <dd className="text-muted-foreground">의류 라벨 및 부자재 제조, 도소매</dd>
+                <dt className="w-32 shrink-0 font-bold text-primary">사업분야</dt>
+                <dd className="text-muted-foreground">
+                  의류 라벨 및 부자재 제작, 상담
+                </dd>
               </div>
               <div className="flex border-b border-border pb-6">
-                <dt className="w-32 font-bold text-primary shrink-0">소재지</dt>
-                <dd className="text-muted-foreground">서울특별시 중구 동호로 123 예스빌딩 1층</dd>
+                <dt className="w-32 shrink-0 font-bold text-primary">소재지</dt>
+                <dd className="text-muted-foreground">{companyInfo.address}</dd>
+              </div>
+              <div className="flex border-b border-border pb-6">
+                <dt className="w-32 shrink-0 font-bold text-primary">문의번호</dt>
+                <dd className="text-muted-foreground">{companyInfo.phone}</dd>
+              </div>
+              <div className="flex pb-2">
+                <dt className="w-32 shrink-0 font-bold text-primary">이메일</dt>
+                <dd className="text-muted-foreground">{companyInfo.email}</dd>
               </div>
             </dl>
           </div>
